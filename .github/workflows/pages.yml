@@ -24,6 +24,23 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
+      - name: Version the generator stylesheet by content
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+
+          css = Path("assets/generator.css")
+          version = hashlib.sha256(css.read_bytes()).hexdigest()[:16]
+          versioned = css.with_name(f"generator.{version}.css")
+          versioned.write_bytes(css.read_bytes())
+          index = Path("index.html")
+          html = index.read_text(encoding="utf-8")
+          link = 'href="assets/generator.css"'
+          assert html.count(link) == 1, "Expected one generator stylesheet link"
+          index.write_text(html.replace(link, f'href="{versioned.as_posix()}"'), encoding="utf-8")
+          PY
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v5
         with:
