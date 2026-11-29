@@ -38,12 +38,79 @@
 [data-appearance="dark"] .file-field input[type="file"]::file-selector-button{background:#2d2d35;color:#d4d4dc}[data-appearance="dark"] .file-field input[type="file"]::file-selector-button:hover{background:#383842}
 .generation-output{margin-top:38px}.generation-output .generation-question{margin-top:0}.generation-actions{display:flex;flex-wrap:wrap;gap:12px}.generation-actions button:disabled{opacity:.5;cursor:wait}.generation-panel summary{cursor:pointer}.generation-panel #generation-check{color:var(--fg);white-space:pre-line}
 .generation-panel #generation-check:empty{display:none}
-#generation-result>summary{width:max-content;margin-top:14px;color:#171717;font-weight:800}
+.prompt-preview { position:relative; margin-top:14px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+#generation-result>summary { padding:10px 100px 10px 12px; min-height:40px; color:#171717; font-weight:800; }
+.prompt-tools { position:absolute; top:7px; right:8px; display:flex; gap:4px; }
+.prompt-tools button { padding:3px 6px; min-height:26px; font:inherit; font-size:12px; line-height:1.3; border:0; border-radius:5px; background:transparent; color:var(--fg); cursor:pointer; }
+.prompt-tools button:disabled { opacity:.45; cursor:default; }
+.prompt-tools button:enabled:hover,.prompt-tools button:focus-visible { background:var(--accent-soft); }
+#generation-result #generation-prompt { display:block; margin:0; border:0; border-top:1px solid var(--line); border-radius:0 0 10px 10px; }
 [data-appearance="dark"] #generation-result>summary{color:var(--fg)}
 #generation-result>summary:hover{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:1000px){.planner-fields{grid-template-columns:1fr 1fr}.planner-goal{grid-column:1/-1}.planner-template{grid-column:1/-1}}
 @media(max-width:700px){.generation-modes,.generation-fields,.planner-fields{grid-template-columns:1fr}.generation-panel{padding:18px}.planner-goal,.planner-template{grid-column:auto}.generation-question{padding-left:14px}.generation-question:not(:first-child),.generation-output{margin-top:30px}}
 .wrap > section[hidden]{display:none!important}
+.generation-steps {
+  --disc-size: clamp(36px, 4vw, 52px);
+  --step-gap: clamp(10px, 2vw, 24px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.generation-step {
+  position: relative;
+  padding-inline-start: calc(var(--disc-size) + var(--step-gap));
+  display: flow-root;
+}
+.generation-step:not(:last-child) { padding-bottom: 32px; }
+.generation-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(var(--disc-size) / 2 - 1px);
+  top: calc(var(--disc-size) / 2);
+  bottom: calc(var(--disc-size) / -2);
+  border-inline-start: 2px dashed var(--fg);
+  opacity: .55;
+}
+.generation-step > .ui-doodle-disc {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--disc-size);
+  height: var(--disc-size);
+  border: 3px solid #292525;
+  border-radius: 46% 54% 43% 57% / 56% 44% 58% 42%;
+  background: #ffe477;
+  color: #292525;
+  font: bold calc(var(--disc-size) * .55)/1 Georgia, serif;
+  transform: rotate(-2deg);
+}
+.generation-step .generation-question {
+  display: flex;
+  align-items: center;
+  min-height: var(--disc-size);
+  margin: 0 0 14px;
+  padding: 0;
+}
+.generation-step .generation-question::before { content: none; }
+.step-disclosure > summary { list-style:none; cursor:pointer; }
+.step-disclosure > summary::-webkit-details-marker { display:none; }
+.step-disclosure > summary:focus-visible { outline:2px solid var(--fg); outline-offset:3px; border-radius:6px; }
+.step-disclosure > summary .generation-question { margin:0; }
+.step-disclosure[open] > summary { margin-bottom:14px; }
+.step-disclosure > summary .generation-question::after {
+  content:""; flex:none; width:8px; height:8px; margin:0 6px 0 auto;
+  border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(-45deg);
+}
+.step-disclosure[open] > summary .generation-question::after { transform:rotate(45deg); }
+.generation-step :is(.presentation-planner,.manuscript-panel,.generation-output) { margin: 0; }
+@media(max-width:600px) {
+  .generation-panel { padding: 14px 10px; }
+  .generation-step .generation-question { font-size:20px; }
+  .generation-step .planner-fields,.generation-step .generation-fields { grid-template-columns:minmax(0,1fr); }
+}
 .nav-link[aria-current="page"]{background:var(--accent-soft);color:var(--accent-strong);box-shadow:inset 0 -2px 0 var(--accent)}
 
 /* Doodle Cream workspace: the same heavy, rounded frame language as slide 02. */

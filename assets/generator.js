@@ -60,6 +60,13 @@
   });
   syncTemplatePicker();
   let revision = 0;
+  let importedText = '';
+  const usesLocalProject = () => el('target').value === 'local';
+  el('target').addEventListener('change', () => {
+    invalidate();
+    el('check').textContent = '';
+    el('target-help').hidden = !usesLocalProject();
+  });
   function invalidate(){
     revision++;
     el('prompt').value='';
@@ -91,6 +98,7 @@
     if(!file)return;
     try{
       const text=await file.text();
+      importedText=text.trim();
       el('source').value=text;
       const heading=text.match(/^#\s+(.+)$/m);
       el('name').value=(heading?heading[1]:file.name.replace(/\.(md|txt)$/i,'')).replace(/^【(?:逐字稿|导演稿)】\s*/,'').trim();
@@ -180,6 +188,32 @@
   }
   el('build').addEventListener('click',async()=>{
     const text=el('source').value.trim();
+    if (usesLocalProject()) {
+      invalidate();
+      const director = mode() === 'director';
+      const kind = director ? '导演稿' : '逐字稿';
+      const selected = options[Number(el('template').value)];
+      const file = el('file').files[0];
+      const useFile = file && importedText === text && text;
+      const manuscript = useFile ? '@' + file.name : text ? '下面这份稿件' : '@我的' + kind;
+      const title = el('name').value.trim();
+      const goal = el('goal').value.trim();
+      const instructions = [
+        '请在本地 html-presentation 项目里，把' + manuscript + '做成一份' + (director ? '导演 HTML。' : '演讲 HTML。'),
+        director ? '请按镜头编号一镜一页，保留每一镜的完整口播，让画面、动效和转场跟着导演稿走。遇到缺号或重号，先指出对应镜头。'
+          : '这份演示用于' + el('occasion').value + '。请先理清讲述顺序，再安排每页要讲的重点。页数' + (el('page-count').value === '由内容决定' ? '由内容决定。' : '控制在 ' + el('page-count').value + '。'),
+        !director && goal ? '希望观众看完后能' + goal + '。' : '',
+        '请沿用「' + selected.name + '」的版式，模板文件在 ' + selected.path + '。',
+        Object.keys(selected.vars).length ? '所选配色和样式覆盖值：' + JSON.stringify(selected.vars) : '',
+        '把成品另存到 output/，' + (title ? '标题用「' + title + '」。' : '标题从稿件中提炼。') + '保留原稿和模板。',
+        text && !useFile ? '【稿件】\n' + text : ''
+      ];
+      el('prompt').value = instructions.filter(Boolean).join('\n\n');
+      el('copy').disabled = el('download').disabled = false;
+      el('result').open = true;
+      el('check').textContent = useFile || !text ? '本地提示词已准备好。在 Codex 中用 @ 选中对应稿件即可。' : '本地提示词已准备好，已包含当前稿件。';
+      return;
+    }
     if(!text){el('check').textContent='请导入或粘贴完整稿件。';return;}
     const manualTitle=el('name').value.trim();
     const title=manualTitle||inferredTitle(text);
@@ -223,6 +257,7 @@
         '【稿件开始】\n'+text+'\n【稿件结束】',
         '【模板源码开始】\n'+preparedTemplate+'\n【模板源码结束】'].filter(Boolean).join('\n\n');
       el('copy').disabled=el('download').disabled=false;
+      el('result').open=true;
       el('check').textContent='提示词已准备好，共 '+el('prompt').value.length+' 字符，包含完整稿件、'+(selectedMode==='presentation'?'故事规划要求、':'')+'模板源码。'+(manualTitle?'':'标题已自动使用“'+title+'”。')+'已禁止默认小人。复制到 AI；如超出工具长度限制，可下载为文件附件。';
     }catch(error){el('check').textContent=error.message+'。请通过工作台或 GitHub Pages 打开本页后重试。';}
     finally{el('build').disabled=false;}

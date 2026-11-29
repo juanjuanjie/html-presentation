@@ -9,7 +9,11 @@
   <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="apple-touch-icon" href="assets/avatar.png">
   <script>
-    try {
+    if (new URLSearchParams(location.search).get('workbench') === 'light') {
+      document.documentElement.dataset.workbench = 'light';
+      document.documentElement.dataset.uiStyle = 'doodle';
+      document.documentElement.dataset.appearance = 'light';
+    } else try {
       const defaultThemeVersion = 'doodle-cream-default-v1';
       const needsDefaultMigration = localStorage.getItem('hp-theme-default-version') !== defaultThemeVersion;
       if (needsDefaultMigration) {
@@ -199,112 +203,6 @@
       font-size: 17px;
       line-height: 1.75;
     }
-    .codex-quickstart {
-      display: block;
-      margin: -4px 0 0;
-      padding: 0;
-      border: 0;
-    }
-    .codex-quickstart > summary {
-      display: list-item;
-      width: max-content;
-      margin-top: 14px;
-      padding: 0;
-      color: #171717;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    [data-appearance="dark"] .codex-quickstart > summary { color: var(--fg); }
-    .codex-quickstart > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .codex-quickstart > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 3px; }
-    .codex-quickstart__body {
-      display: grid;
-      grid-template-columns: minmax(220px, .64fr) minmax(0, 1.36fr);
-      gap: 30px;
-      align-items: start;
-      padding: 20px 0 0;
-    }
-    .codex-quickstart__intro { min-width: 0; }
-    .codex-quickstart__eyebrow {
-      display: inline-block;
-      margin-bottom: 10px;
-      padding: 6px 10px;
-      border-radius: 10px 8px 11px 7px;
-      background: var(--accent);
-      color: #171717;
-      font-size: 12px;
-      font-weight: 850;
-      transform: rotate(-1deg);
-    }
-    .codex-quickstart h3 {
-      margin: 0;
-      color: var(--fg);
-      font-size: clamp(20px, 2vw, 26px);
-      line-height: 1.2;
-      letter-spacing: -.025em;
-    }
-    .codex-quickstart__intro > p {
-      margin: 10px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.65;
-    }
-    .codex-quickstart__content { min-width: 0; }
-    .codex-prompt-wrap { position: relative; }
-    .codex-prompt-box {
-      position: relative;
-      margin: 0;
-      padding: 18px 110px 18px 20px;
-      overflow: auto;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--soft);
-      color: var(--fg);
-      font: 650 14px/1.8 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    .codex-prompt-copy {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      min-height: 36px;
-      padding: 0 13px;
-      border: 2px solid var(--fg);
-      border-radius: 11px 8px 12px 7px;
-      background: var(--accent);
-      color: #171717;
-      font-weight: 850;
-      cursor: pointer;
-    }
-    .codex-prompt-copy:hover { transform: translateY(-1px); }
-    .codex-prompt-copy:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    .codex-quickstart__note {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin: 12px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-    .codex-quickstart__note strong { color: var(--fg); }
-    .codex-quickstart__note-mark {
-      flex: 0 0 auto;
-      display: grid;
-      place-items: center;
-      width: 22px;
-      height: 22px;
-      margin-top: 1px;
-      border: 2px solid var(--fg);
-      border-radius: 50%;
-      background: var(--accent);
-      color: #171717;
-      font-weight: 900;
-      line-height: 1;
-    }
-    .codex-copy-status { min-height: 20px; margin: 7px 0 0; color: var(--muted); font-size: 12px; }
     .author-line {
       margin-top: 16px;
       display: inline-flex;
@@ -1335,6 +1233,7 @@
       --accent-contrast: #0a0a0f;
       --shadow: 0 10px 30px rgba(0,0,0,0.2);
     }
+    html[data-workbench="light"] .appearance-switch { display:none; }
     .appearance-switch {
       display: inline-flex;
       align-items: center;
@@ -1504,9 +1403,6 @@
       .nav { flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; gap: 12px; }
       .nav-links { justify-content: flex-start; }
       .lab-grid { grid-template-columns: minmax(0,1fr); }
-      .codex-quickstart__body { grid-template-columns: 1fr; gap: 18px; padding: 18px 0 0; }
-      .codex-prompt-box { padding: 16px; }
-      .codex-prompt-copy { position: static; width: 100%; margin-top: 10px; }
     }
   </style>
 </head>
@@ -1598,32 +1494,17 @@
       <a id="render-download" class="btn" download="rendered-video.mp4" hidden>下载 MP4</a>
     </section>
     <section id="generator" class="generation-panel" aria-labelledby="generation-title" hidden>
-      <h2 id="generation-title" class="generation-question">你要制作哪一种 <span class="generation-question__highlight">HTML</span>？</h2>
+      <ol class="generation-steps" aria-label="HTML 制作步骤" role="list">
+        <li class="generation-step">
+          <span class="ui-doodle-disc" aria-hidden="true">1</span>
+          <details class="step-disclosure" open>
+            <summary><h2 id="generation-title" class="generation-question">选择制作<span class="generation-question__highlight">类型</span></h2></summary>
+
       <div class="generation-modes">
         <label><input type="radio" name="generation-mode" value="presentation" checked><strong>演讲 HTML</strong><span>逐字稿 → 故事规划 · 页面蓝图 · 模板生成</span></label>
         <label><input type="radio" name="generation-mode" value="director"><strong>导演 HTML</strong><span>导演稿 → 一镜一页 · 原文字幕 · 分镜动效</span></label>
       </div>
       <p id="generation-help"></p>
-      <details class="codex-quickstart">
-        <summary>已下载该项目</summary>
-        <div class="codex-quickstart__body">
-          <div class="codex-quickstart__intro">
-            <h3 id="codex-quickstart-title">在 Codex 中直接开始</h3>
-            <p>无需填写下方表单。复制提示词后，用 <strong>@</strong> 选择你电脑中的实际文件即可。</p>
-          </div>
-          <div class="codex-quickstart__content">
-            <div class="codex-prompt-wrap">
-              <pre id="codex-quick-prompt" class="codex-prompt-box">使用 @html-presentation，
-把 @我的新稿件.md
-制作成 @你喜欢的模板 的 HTML，
-输出到 @你要存放的位置，不要覆盖原稿。</pre>
-              <button id="codex-prompt-copy" class="codex-prompt-copy" type="button">复制提示词</button>
-            </div>
-            <p class="codex-quickstart__note"><span class="codex-quickstart__note-mark" aria-hidden="true">!</span><span><strong>注意：</strong>不要原样使用示例名称。粘贴到 Codex 后，请把每个 <strong>@</strong> 位置换成你电脑中对应的项目文件夹、稿件、模板和输出位置。</span></p>
-            <p id="codex-copy-status" class="codex-copy-status" role="status" aria-live="polite"></p>
-          </div>
-        </div>
-      </details>
       <details id="director-guide" class="director-guide" hidden>
         <summary>第一次写导演稿？查看格式说明和范例</summary>
         <div class="director-guide__content">
@@ -1656,7 +1537,13 @@
           <p class="director-guide__note">每一段口播只能属于一个镜头。镜头编号不要跳号；制作备注不会出现在最终 HTML 画面中。</p>
         </div>
       </details>
-      <h2 id="presentation-planner-title" class="generation-question">你想让你的 <span class="generation-question__highlight">HTML</span> 是怎样的类型？</h2>
+          </details>
+        </li>
+        <li class="generation-step">
+          <span class="ui-doodle-disc" aria-hidden="true">2</span>
+          <details class="step-disclosure" open>
+            <summary><h2 id="presentation-planner-title" class="generation-question">选择<span class="generation-question__highlight">模板</span>与制作设置</h2></summary>
+
       <section id="presentation-planner" class="presentation-planner" aria-labelledby="presentation-planner-title">
         <div class="planner-fields">
           <label class="presentation-only">使用场景
@@ -1677,7 +1564,13 @@
           </label>
         </div>
       </section>
-      <h2 id="manuscript-title" class="generation-question">你的 <span id="generation-manuscript-kind" class="generation-question__highlight">逐字稿</span> 是怎样的？</h2>
+          </details>
+        </li>
+        <li class="generation-step">
+          <span class="ui-doodle-disc" aria-hidden="true">3</span>
+          <details class="step-disclosure" open>
+            <summary><h2 id="manuscript-title" class="generation-question">准备<span id="generation-manuscript-kind" class="generation-question__highlight">逐字稿</span></h2></summary>
+
       <section class="manuscript-panel" aria-label="稿件内容">
         <div class="generation-fields manuscript-fields">
           <label class="file-field" for="generation-file">导入稿件（Markdown / TXT，仅在本页读取）
@@ -1688,12 +1581,36 @@
         <label for="generation-source" id="generation-source-label">逐字稿全文</label>
         <textarea id="generation-source" rows="10" placeholder="粘贴完整稿件，或从上方导入文件"></textarea>
       </section>
-      <section class="generation-output" aria-labelledby="generation-output-title">
-        <h2 id="generation-output-title" class="generation-question"><span class="generation-question__highlight">复制完整提示词</span>到相关的 AI Agent！</h2>
+          </details>
+        </li>
+        <li class="generation-step">
+          <span class="ui-doodle-disc" aria-hidden="true">4</span>
+      <details class="step-disclosure" open>
+            <summary><h2 id="generation-output-title" class="generation-question">准备<span class="generation-question__highlight">完整提示词</span></h2></summary>
+            <section class="generation-output" aria-labelledby="generation-output-title">
+
+        <label for="generation-target">你准备在哪里使用提示词？</label>
+        <select id="generation-target">
+          <option value="full">通用 AI 工具 · 附稿件和模板源码</option>
+          <option value="local">本地 Codex · 已下载项目</option>
+        </select>
+        <p id="generation-target-help" hidden>打开本地项目后，可以用 @ 选择稿件。也可以直接使用上方已填写的内容。</p>
         <p id="generation-check" role="status" aria-live="polite"></p>
-        <div class="generation-actions"><button class="btn primary" id="generation-build" type="button">准备完整 Agent 提示词</button><button class="btn" id="generation-copy" type="button" disabled>复制提示词</button><button class="btn" id="generation-download" type="button" disabled>下载提示词</button></div>
-        <details id="generation-result"><summary>查看完整提示词</summary><textarea id="generation-prompt" rows="12" readonly aria-label="完整 Agent 提示词"></textarea></details>
+        <div class="generation-actions"><button class="btn primary" id="generation-build" type="button">准备完整 Agent 提示词</button></div>
+        <div class="prompt-preview">
+          <details id="generation-result">
+            <summary>完整提示词</summary>
+            <textarea id="generation-prompt" rows="12" readonly aria-label="完整 Agent 提示词"></textarea>
+          </details>
+          <div class="prompt-tools" role="group" aria-label="提示词操作">
+            <button id="generation-copy" type="button" aria-label="复制完整提示词" disabled>复制</button>
+            <button id="generation-download" type="button" aria-label="下载完整提示词" disabled>下载</button>
+          </div>
+        </div>
       </section>
+          </details>
+        </li>
+      </ol>
     </section>
     <section id="templates" aria-label="模板广场" hidden>
       <div class="toolbar">
@@ -1991,7 +1908,7 @@
     render();
   </script>
   <script src="assets/logo-library.js"></script>
-  <script src="assets/generator.js"></script>
+  <script src="assets/generator.js?v=local-prompt"></script>
 
   <!-- marked.js for markdown parsing; highlight.js for code highlighting -->
   <!-- We load them with a small fallback loader so that a single CDN failure doesn't break the reader. -->
@@ -3060,6 +2977,7 @@
 
     (() => {
       const root = document.documentElement;
+      if (root.dataset.workbench === 'light') return;
       const button = document.getElementById('theme-cycle');
       const label = document.getElementById('theme-cycle-label');
       const themes = [
@@ -3180,40 +3098,6 @@
         if(!event.target.closest('.design-control')){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}
       });
       document.addEventListener('keydown',(event)=>{if(event.key==='Escape'){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
-    })();
-  </script>
-  <script>
-    (() => {
-      const button = document.getElementById('codex-prompt-copy');
-      const prompt = document.getElementById('codex-quick-prompt');
-      const status = document.getElementById('codex-copy-status');
-      if (!button || !prompt || !status) return;
-      let resetTimer;
-      const fallbackCopy = (text) => {
-        const field = document.createElement('textarea');
-        field.value = text;
-        field.setAttribute('readonly', '');
-        field.style.position = 'fixed';
-        field.style.opacity = '0';
-        document.body.appendChild(field);
-        field.select();
-        const copied = document.execCommand('copy');
-        field.remove();
-        if (!copied) throw new Error('copy failed');
-      };
-      button.addEventListener('click', async () => {
-        const text = prompt.textContent.trim();
-        try {
-          if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
-          else fallbackCopy(text);
-          window.clearTimeout(resetTimer);
-          button.textContent = '已复制';
-          status.textContent = '提示词已复制。粘贴后记得选择你自己的 @ 文件位置。';
-          resetTimer = window.setTimeout(() => { button.textContent = '复制提示词'; }, 2200);
-        } catch (_) {
-          status.textContent = '自动复制失败，请手动选中上方提示词复制。';
-        }
-      });
     })();
   </script>
   <link rel="stylesheet" href="assets/tutorials.css">
