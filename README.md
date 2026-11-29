@@ -81,11 +81,11 @@
 
 **使用 Windows 安装包**
 
-1. 在 Windows 10/11（64 位，已装 Edge 或 Chrome）打开[网站的本地渲染入口](https://juanjuanjie.github.io/html-presentation/#hyperframes)，点击「下载安装启动器（Windows）」。克隆仓库也可以直接运行 `downloads/HTML-Studio-Setup.exe`。
-2. 双击启动器，首次保持联网。启动器在当前用户目录配置 Python 和渲染依赖，然后打开本机渲染页。使用期间保留启动窗口。
+1. 在 Windows 10/11（64 位，已装 Edge 或 Chrome）打开[网站的本地渲染入口](https://juanjuanjie.github.io/html-presentation/#hyperframes)，下载约 78 MiB 的 Windows 离线安装包。克隆仓库也可以直接运行 `downloads/HTML-Studio-Setup.exe`。
+2. 双击安装包，解压完成后会打开本机渲染页。包内已包含 Python、Playwright 和 FFmpeg，首次启动即可离线渲染素材已内嵌的 HTML。使用期间保留启动窗口。
 3. 选择 HTML 和 SRT，按需添加音频，点击「开始渲染」，在关闭窗口前下载 MP4。以后从 Windows 开始菜单打开「HTML Studio 本地渲染」。
 
-安装启动器随静态站点发布。修改渲染器代码或表单后，在 Windows 上运行 `python local-render/build.py` 重新生成下载文件。
+离线包随静态站点发布。维护者修改渲染器代码或表单后，在装有 uv 的 Windows x64 环境运行 `python local-render/build.py` 重新打包。构建时由 uv 准备 Python 和依赖。
 
 如果已有完整剪辑工作台源码环境，在其根目录运行 `双击启动.bat`，即可直接打开[本地 Studio 渲染页](http://127.0.0.1:9966/html-presentation/#hyperframes)。素材提交到本机服务，视频由本机计算生成。
 

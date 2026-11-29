@@ -2,70 +2,57 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
-using System.Linq;
-using System.Net;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Text;
 
 class Launcher {
-    const string UvVersion = "0.11.16";
-    const string ArchiveHash = "dd9d6d6554bfab265bfa98aa8e8a406c5c3a7b97582f93de1f4d48d9154a0395";
+    static readonly Assembly App = Assembly.GetExecutingAssembly();
 
-    static string Hash(Stream data) {
-        using (var sha = SHA256.Create())
-            return BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
+    static string Install(string root, string menu) {
+        string version;
+        using (var reader = new StreamReader(App.GetManifestResourceStream("version.txt")))
+            version = reader.ReadToEnd().Trim();
+        string content = Path.Combine(root, version);
+        using (var payload = App.GetManifestResourceStream("renderer.zip")) {
+            if (payload == null) return content; // Start menu launcher
+            if (!Directory.Exists(content)) {
+                Console.WriteLine("正在解压本地渲染环境…");
+                Directory.CreateDirectory(root);
+                string staging = Path.Combine(root, Path.GetRandomFileName());
+                Directory.CreateDirectory(staging);
+                try {
+                    using (var archive = new ZipArchive(payload, ZipArchiveMode.Read))
+                        archive.ExtractToDirectory(staging);
+                    try { Directory.Move(staging, content); }
+                    catch (IOException) { if (!Directory.Exists(content)) throw; }
+                } finally { if (Directory.Exists(staging)) Directory.Delete(staging, true); }
+            }
+            Directory.CreateDirectory(menu);
+            string shortcut = Path.Combine(menu, "HTML Studio 本地渲染.exe");
+            string pending = shortcut + "." + Guid.NewGuid();
+            try {
+                using (var input = App.GetManifestResourceStream("start.exe"))
+                using (var output = File.Create(pending)) input.CopyTo(output);
+                if (File.Exists(shortcut)) File.Replace(pending, shortcut, null);
+                else File.Move(pending, shortcut);
+            } finally { File.Delete(pending); }
+        }
+        return content;
     }
 
-    static string PrepareUv(string root) {
-        string tool = Path.Combine(root, "uv-" + UvVersion + ".exe");
-        if (File.Exists(tool)) return tool;
-        string zip = Path.GetTempFileName(), staging = tool + "." + Guid.NewGuid();
-        try {
-            Console.WriteLine("正在下载并验证本地运行工具…");
-            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            using (var client = new WebClient())
-                client.DownloadFile("https://github.com/astral-sh/uv/releases/download/" + UvVersion + "/uv-x86_64-pc-windows-msvc.zip", zip);
-            using (var input = File.OpenRead(zip))
-                if (Hash(input) != ArchiveHash) throw new IOException("运行工具校验失败，请重试。");
-            using (var archive = ZipFile.OpenRead(zip))
-                archive.Entries.Single(e => e.Name == "uv.exe").ExtractToFile(staging);
-            if (!File.Exists(tool)) File.Move(staging, tool);
-            return tool;
-        } finally { File.Delete(zip); File.Delete(staging); }
-    }
-
-    static int Main(string[] args) {
+    static int Main() {
         try {
             Console.OutputEncoding = Encoding.UTF8;
-            var assembly = Assembly.GetExecutingAssembly();
-            string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HTMLPresentationStudio");
-            Directory.CreateDirectory(root);
-            string content;
-            using (var payload = assembly.GetManifestResourceStream("renderer.zip")) {
-                content = Path.Combine(root, Hash(payload).Substring(0, 16));
-                if (!Directory.Exists(content)) {
-                    string temp = content + "." + Guid.NewGuid();
-                    Directory.CreateDirectory(temp);
-                    try {
-                        payload.Position = 0;
-                        using (var archive = new ZipArchive(payload, ZipArchiveMode.Read))
-                            archive.ExtractToDirectory(temp);
-                        if (!Directory.Exists(content)) Directory.Move(temp, content);
-                    } finally { if (Directory.Exists(temp)) Directory.Delete(temp, true); }
-                }
-            }
-            string uv = PrepareUv(root);
-            string menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "HTML Studio 本地渲染.exe");
-            if (!String.Equals(menu, assembly.Location, StringComparison.OrdinalIgnoreCase))
-                File.Copy(assembly.Location, menu, true);
-            Console.WriteLine("正在准备渲染环境。页面打开后请保留本窗口，先下载成片再关闭。");
-            var start = new ProcessStartInfo(uv, "run --no-config --python 3.12 --script server.py") {
+            string content = Install(
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HTMLPresentationStudio"),
+                Environment.GetFolderPath(Environment.SpecialFolder.Programs));
+            Console.WriteLine("正在打开本地渲染页，请在下载成片后关闭本窗口。");
+            var start = new ProcessStartInfo(Path.Combine(content, "runtime", "python.exe"), "-E -s server.py") {
                 WorkingDirectory = content, UseShellExecute = false
             };
             using (var service = Process.Start(start)) {
                 service.WaitForExit();
-                if (service.ExitCode != 0) throw new Exception("配置或启动失败，请检查网络后重新运行。");
+                if (service.ExitCode != 0) throw new Exception("渲染服务启动失败，请重新运行离线安装包。");
             }
             return 0;
         } catch (Exception e) {
