@@ -21,13 +21,14 @@
     const hash = location.hash.slice(1);
     if (hash === 'motion') { location.replace('#ui-elements'); return; }
     const next = Object.hasOwn(pages, hash) ? hash : 'studio';
+    const activePanel = next === 'studio' ? 'generator' : next;
     const flow = document.getElementById('production-flow');
     flow.hidden = !['studio','generator','hyperframes'].includes(next);
     flow.querySelectorAll('a').forEach(link => {
-      if (link.hash === '#' + next) link.setAttribute('aria-current', 'step');
+      if (link.hash === '#' + activePanel) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
     });
-    Object.keys(pages).filter(id => id !== 'studio').forEach(id => { document.getElementById(id).hidden = id !== next; });
+    Object.keys(pages).filter(id => id !== 'studio').forEach(id => { document.getElementById(id).hidden = id !== activePanel; });
     document.querySelectorAll('[data-page-link]').forEach(link => {
       if (link.dataset.pageLink === (['generator','hyperframes'].includes(next) ? 'studio' : next)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
