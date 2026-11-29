@@ -72,6 +72,8 @@
       .flow-card { padding:8px; }
       .flow-stages .flow-card + .flow-card::before { left:-15px; width:14px; font-size:12px; }
     }
+    #hyperframes { scroll-margin-top:var(--render-header-offset, 84px); }
+    #hyperframes:target { display:block !important; }
     #render-form { display:grid; grid-template-columns:minmax(0,1fr); }
     #render-form fieldset { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; min-width:0; margin:0; padding:20px; border:1px solid var(--line); border-radius:16px; }
     @media(max-width:520px) { #render-form fieldset { padding:12px; } }
@@ -1564,7 +1566,7 @@
         <a class="flow-card flow-action" href="#hyperframes"><strong>HyperFrames 本地视频渲染</strong><small>生成 MP4 →</small></a>
       </div>
     </section>
-    <section id="hyperframes" aria-label="HyperFrames 本地视频渲染" hidden>
+    <section id="hyperframes" aria-label="HyperFrames 本地视频渲染" tabindex="-1" hidden>
       <div id="render-local">
         <h2>安装本地渲染器</h2>
         <p>适用于 Windows 10/11（64 位），使用 Edge 或 Chrome。</p>
@@ -3217,7 +3219,7 @@
   <link rel="stylesheet" href="assets/tutorials.css">
   <script src="assets/tutorials.js"></script>
   <script src="assets/hyperframes.js"></script>
-  <script src="assets/navigation.js"></script>
+  <script src="assets/navigation.js?v=render-panel-2"></script>
 </body>
 </html>
 

@@ -10,6 +10,13 @@
     readme: ['README', '了解 HTML Presentation 的使用方式、模板结构与项目说明。']
   };
   let current;
+  const renderPanel = document.getElementById('hyperframes');
+  function showRenderPanel() {
+    const headerHeight = document.querySelector('.site-header').offsetHeight;
+    renderPanel.style.setProperty('--render-header-offset', (headerHeight + 12) + 'px');
+    renderPanel.focus({preventScroll:true});
+    renderPanel.scrollIntoView({block:'start', behavior:'instant'});
+  }
   function navigate() {
     const hash = location.hash.slice(1);
     if (hash === 'motion') { location.replace('#ui-elements'); return; }
@@ -44,12 +51,20 @@
       const frame = document.getElementById('ui-elements-frame');
       if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
     }
-    if (current !== next) {
+    if (next === 'hyperframes') {
+      showRenderPanel();
+    } else if (current !== next) {
       window.scrollTo(0, 0);
     }
     current = next;
   }
   window.addEventListener('hashchange', navigate);
+  document.querySelector('.flow-action[href="#hyperframes"]').addEventListener('click', event => {
+    if (location.hash === '#hyperframes' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      showRenderPanel();
+    }
+  });
   window.addEventListener('message', event => {
     const frame = document.getElementById('ui-elements-frame');
     if (event.source !== frame.contentWindow || event.data?.type !== 'ui-elements-height') return;
