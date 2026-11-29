@@ -4,8 +4,8 @@
   <link rel="stylesheet" href="assets/generator.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HTML Presentation 模板库</title>
-  <meta name="description" content="HTML Presentation 的视频友好模板目录，展示各个 HTML 幻灯片模板的真实封面截图。">
+  <title>HTML 创作工作台 · HTML Presentation Studio</title>
+  <meta name="description" content="从逐字稿或导演稿准备 AI 提示词，挑选演示模板，在本机将 HTML 演示渲染成视频。">
   <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="apple-touch-icon" href="assets/avatar.png">
   <script>
@@ -19,9 +19,9 @@
       }
       const savedAppearance = localStorage.getItem('hp-appearance') || 'light';
       const savedInterfaceStyle = localStorage.getItem('hp-interface-style') || 'doodle';
-      const isDoodle = savedInterfaceStyle === 'doodle';
-      document.documentElement.dataset.appearance = isDoodle ? 'light' : (savedAppearance === 'dark' ? 'dark' : 'light');
-      document.documentElement.dataset.uiStyle = isDoodle ? 'doodle' : 'current';
+      const isDark = savedInterfaceStyle === 'current' && savedAppearance === 'dark';
+      document.documentElement.dataset.appearance = isDark ? 'dark' : 'light';
+      document.documentElement.dataset.uiStyle = isDark ? 'current' : 'doodle';
     } catch (_) {
       document.documentElement.dataset.appearance = 'light';
       document.documentElement.dataset.uiStyle = 'doodle';
@@ -48,6 +48,37 @@
 
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    .production-flow { margin:0 0 24px; padding:20px; border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--fg); }
+    .production-flow h2 { margin:0 0 14px; font-size:1.15rem; }
+    .flow-layout { display:grid; grid-template-columns:minmax(92px,1fr) auto minmax(0,4fr) auto minmax(155px,1.4fr); gap:8px; }
+    .flow-connector { align-self:center; color:var(--muted); }
+    .flow-lanes { display:grid; gap:10px; }
+    .flow-lane { padding:10px; border:1px solid var(--inner-line,var(--line)); border-radius:12px; background:var(--soft); }
+    .flow-lane h3 { margin:0 0 8px; font-size:.82rem; color:var(--muted); }
+    .flow-stages { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:20px; }
+    .flow-card { position:relative; display:grid; align-content:center; gap:5px; padding:12px; min-height:72px; border:1px solid var(--inner-line,var(--line)); border-radius:9px; background:var(--card); color:var(--fg); }
+    .flow-card small { color:var(--muted); font-size:.8rem; }
+    .flow-stages .flow-card + .flow-card::before { content:"→"; position:absolute; left:-21px; width:20px; top:50%; transform:translateY(-50%); text-align:center; color:var(--muted); }
+    .flow-action { background:var(--accent-soft); border-color:var(--line); text-decoration:none; }
+    .flow-action:hover,.flow-action:focus-visible,.flow-action[aria-current="step"] { outline:2px solid var(--accent); }
+    .flow-action[aria-current="step"] small::after { content:" · 当前环节"; }
+    @media(max-width:820px) {
+      .flow-layout { grid-template-columns:minmax(0,1fr); gap:4px; }
+      .flow-connector { justify-self:start; transform:rotate(90deg); }
+    }
+    @media(max-width:520px) {
+      .production-flow { padding:12px; }
+      .flow-stages { gap:14px; }
+      .flow-card { padding:8px; }
+      .flow-stages .flow-card + .flow-card::before { left:-15px; width:14px; font-size:12px; }
+    }
+    #render-form { display:grid; grid-template-columns:minmax(0,1fr); }
+    #render-form fieldset { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; min-width:0; margin:0; padding:20px; border:1px solid var(--line); border-radius:16px; }
+    @media(max-width:520px) { #render-form fieldset { padding:12px; } }
+    #render-form label { display:grid; gap:6px; }
+    #render-form .render-option { display:flex; align-items:center; gap:8px; }
+    #render-form input:not([type=checkbox]) { max-width:100%; padding:8px; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:6px; }
+    #render-log { max-height:18rem; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -1334,8 +1365,6 @@
     .theme-cycle:active{transform:scale(.95)}
     .theme-cycle svg{width:20px;height:20px}
     .theme-cycle__label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-    html[data-appearance="light"][data-ui-style="current"] .appearance-toggle.theme-cycle{border:2px solid #292525;border-radius:10px;background:#fffdf6;color:#171717}
-    html[data-appearance="light"][data-ui-style="current"] .appearance-toggle.theme-cycle:hover{border-color:#292525;background:#fffdf6;filter:none}
     html[data-ui-style="doodle"] .appearance-toggle.theme-cycle{border:2px solid #292525;border-radius:48% 52% 46% 54%/53% 47% 55% 45%;background:#fffdf6;color:#171717;transform:rotate(-1deg)}
     html[data-ui-style="doodle"] .appearance-toggle.theme-cycle:hover{border-color:#292525;background:#fffdf6;filter:none;transform:translateY(-1px) rotate(-1deg) scale(1.03)}
     html[data-ui-style="doodle"] .appearance-toggle.theme-cycle:active{transform:rotate(-1deg) scale(.95)}
@@ -1484,18 +1513,18 @@
     <nav class="nav" aria-label="主导航">
       <div class="brand">
         <a class="brand-avatar-link" href="https://space.bilibili.com/229150291" target="_blank" rel="noreferrer" aria-label="访问卷卷姐 juan 的 B 站空间"><img class="brand-mark" src="assets/avatar.png" alt="卷卷姐"></a>
-        <a class="brand-name" href="#top" aria-label="返回 HTML Presentation 首页">HTML Presentation</a>
+        <a class="brand-name" href="#studio" aria-label="返回创作工作台">HTML Presentation Studio</a>
       </div>
       <div class="nav-links">
         <div class="appearance-switch">
           <button type="button" class="appearance-toggle theme-cycle" id="theme-cycle" aria-label="切换工作台主题">
             <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></svg>
             <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.3 15.2A8.6 8.6 0 0 1 8.8 3.7 9.1 9.1 0 1 0 20.3 15.2Z"></path></svg>
-            <span class="theme-cycle__label" id="theme-cycle-label">浅色方案</span>
+            <span class="theme-cycle__label" id="theme-cycle-label">Doodle Cream</span>
           </button>
         </div>
-        <a class="nav-link" href="#generator" data-page-link="generator" aria-current="page">首页</a>
-        <a class="nav-link" href="#templates" data-page-link="templates">模板</a>
+        <a class="nav-link" href="#studio" data-page-link="studio" aria-current="page">工作台</a>
+        <a class="nav-link" href="#templates" data-page-link="templates">模板库</a>
         <a class="nav-link" href="#ui-elements" data-page-link="ui-elements">UI素材库</a>
         <a class="nav-link" href="#tutorials" data-page-link="tutorials">视频教程</a>
       </div>
@@ -1505,12 +1534,68 @@
   <main id="top" class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div>
-        <h1 id="hero-title">稿件 → HTML</h1>
-        <p>上课演讲，先把逐字稿规划成完整故事与逐页蓝图；视频分镜，用导演稿逐镜还原。选择制作模式和模板，复制完整提示词，交给你常用的 AI 生成。</p>
+        <h1 id="hero-title">HTML 创作工作台</h1>
+        <p>从稿件制作演示与视频分镜，在本机将 HTML 演示渲染成视频。</p>
       </div>
     </section>
 
-    <section id="generator" class="generation-panel" aria-labelledby="generation-title">
+    <section class="production-flow" id="production-flow" aria-labelledby="flow-heading">
+      <h2 id="flow-heading">视频制作流程</h2>
+      <div class="flow-layout">
+        <div class="flow-card"><strong>逐字稿</strong><small>可选</small></div>
+        <span class="flow-connector" aria-hidden="true">→</span>
+        <div class="flow-lanes">
+          <div class="flow-lane">
+            <h3>声音制作</h3>
+            <div class="flow-stages">
+              <div class="flow-card"><strong>口播稿</strong><small>可选</small></div>
+              <div class="flow-card"><strong>音频</strong></div>
+              <div class="flow-card"><strong>字幕</strong><small>SRT</small></div>
+            </div>
+          </div>
+          <div class="flow-lane">
+            <h3>画面制作</h3>
+            <div class="flow-stages">
+              <a class="flow-card flow-action" href="#generator"><strong>HTML 演示</strong><small>从稿件开始 →</small></a>
+            </div>
+          </div>
+        </div>
+        <span class="flow-connector" aria-hidden="true">→</span>
+        <a class="flow-card flow-action" href="#hyperframes"><strong>HyperFrames 本地视频渲染</strong><small>生成 MP4 →</small></a>
+      </div>
+    </section>
+    <section id="hyperframes" aria-label="HyperFrames 本地视频渲染" hidden>
+      <div id="render-local">
+        <h2>安装本地渲染器</h2>
+        <p>适用于 Windows 10/11（64 位），使用 Edge 或 Chrome。</p>
+        <a class="btn primary" href="downloads/HTML-Studio-Setup.exe" download>下载安装启动器（Windows）</a>
+        <ol>
+          <li>运行下载的 HTML-Studio-Setup.exe，首次请保持联网。启动器会自动配置环境并打开本地渲染页。</li>
+          <li>选择 HTML、SRT 和可选配音，点击「开始渲染」。下载 MP4 后即可关闭启动窗口。</li>
+          <li>下次在 Windows 开始菜单搜索「HTML Studio 本地渲染」即可打开。</li>
+        </ol>
+        <a href="http://127.0.0.1:9966/html-presentation/#hyperframes">已启动原版剪辑工作台？打开渲染页</a>
+      </div>
+      <form id="render-form" hidden>
+        <fieldset id="render-fields" disabled>
+          <legend>渲染素材</legend>
+          <label>演示 HTML<input type="file" name="html" accept=".html,.htm" required></label>
+          <label>SRT 字幕<input type="file" name="srt" accept=".srt" required></label>
+          <label>配音（可选，留空生成静音视频）<input type="file" name="audio" accept="audio/*"></label>
+          <label>起始页<input type="number" name="start_page" value="1" min="1" required></label>
+          <label>指定页码范围（可选，优先于起始页）<input name="page_ranges" placeholder="例如 3, 5-10"></label>
+          <small>按 HTML 原页码选择。所选片段的 SRT 和音频时间轴应从零开始。</small>
+          <label class="render-option"><input type="checkbox" name="skip_cover" value="1">跳过封面</label>
+          <label class="render-option"><input type="checkbox" name="show_html_subtitles" value="1">显示 HTML 内嵌字幕</label>
+          <label class="render-option"><input type="checkbox" name="show_subtitles" value="1">将 SRT 字幕烧录进视频</label>
+          <button class="btn primary" type="submit">开始渲染</button>
+        </fieldset>
+      </form>
+      <p id="render-status" role="status"></p>
+      <pre id="render-log" hidden></pre>
+      <a id="render-download" class="btn" download="rendered-video.mp4" hidden>下载 MP4</a>
+    </section>
+    <section id="generator" class="generation-panel" aria-labelledby="generation-title" hidden>
       <h2 id="generation-title" class="generation-question">你要制作哪一种 <span class="generation-question__highlight">HTML</span>？</h2>
       <div class="generation-modes">
         <label><input type="radio" name="generation-mode" value="presentation" checked><strong>演讲 HTML</strong><span>逐字稿 → 故事规划 · 页面蓝图 · 模板生成</span></label>
@@ -2976,11 +3061,10 @@
       const button = document.getElementById('theme-cycle');
       const label = document.getElementById('theme-cycle-label');
       const themes = [
-        { key:'current-light', style:'current', appearance:'light', label:'浅色方案' },
         { key:'current-dark', style:'current', appearance:'dark', label:'深色方案' },
         { key:'doodle-light', style:'doodle', appearance:'light', label:'Doodle Cream' }
       ];
-      const currentIndex = () => root.dataset.uiStyle === 'doodle' ? 2 : (root.dataset.appearance === 'dark' ? 1 : 0);
+      const currentIndex = () => root.dataset.uiStyle === 'doodle' ? 1 : 0;
       const applyTheme = (theme, save = true) => {
         root.dataset.uiStyle = theme.style;
         root.dataset.appearance = theme.appearance;
@@ -3132,6 +3216,7 @@
   </script>
   <link rel="stylesheet" href="assets/tutorials.css">
   <script src="assets/tutorials.js"></script>
+  <script src="assets/hyperframes.js"></script>
   <script src="assets/navigation.js"></script>
 </body>
 </html>

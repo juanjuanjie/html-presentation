@@ -27,9 +27,7 @@ def main():
             assert page.locator("#generation-build").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(255, 228, 119)"
             assert page.locator('[data-page-link="generator"]').evaluate("e => getComputedStyle(e).color") == "rgb(23, 23, 23)"
             page.locator("#theme-cycle").click()
-            assert page.locator("html").get_attribute("data-appearance") == "light"
             assert page.locator("html").get_attribute("data-ui-style") == "current"
-            page.locator("#theme-cycle").click()
             assert page.locator("html").get_attribute("data-appearance") == "dark"
             assert page.locator(".icon-moon").is_visible()
             page.locator('[data-page-link="readme"]').click()
