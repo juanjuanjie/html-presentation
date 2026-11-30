@@ -1019,6 +1019,18 @@
       margin:32px 0 10px;
       scroll-margin-top:92px;
     }
+    #workbench-template-editor{container:workbench-editor / inline-size}
+    #workbench-template-editor .preview-modal{margin:16px 0 0;z-index:auto}
+    #workbench-template-editor .preview-modal__dialog{border:1px solid var(--inner-line,var(--line));border-radius:12px;box-shadow:none}
+    #workbench-template-editor .preview-modal__header{border-bottom-width:1px}
+    #workbench-template-editor .preview-modal__body{min-height:0;padding:16px;gap:16px;grid-template-columns:minmax(200px,24%) minmax(0,1fr)}
+    #workbench-template-editor #preview-use-template{display:none}
+    #workbench-template-editor .preview-toolbar__reset{display:inline-block}
+    #workbench-template-editor :is(.custom-field input,.type-field select){margin:0}
+    @container workbench-editor (max-width:700px){
+      #workbench-template-editor .preview-modal__body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+      #workbench-template-editor .preview-modal__controls{max-height:none;padding:0;border:0}
+    }
     .preview-modal__mask {
       position: absolute;
       inset: 0;
@@ -1087,8 +1099,27 @@
     .preview-modal__iframe{position:absolute;inset:0;width:1920px;height:1080px;border:0;display:block;background:#111;transform-origin:0 0}
 
     .preview-modal__controls{min-width:0;overflow:auto;padding:2px 14px 2px 0;border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#c7c7c7 transparent}
-    .preview-template-meta{margin-bottom:14px;padding:2px 4px 0}.preview-template-meta strong{display:block;font-size:18px}.preview-template-meta span{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5}
-    .page-jump{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.page-jump__label{flex:0 0 auto;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:.08em}.page-jump__buttons{display:flex;align-items:center;gap:6px}.page-jump__button{min-width:82px;height:34px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font-size:12px;font-weight:800;cursor:pointer}.page-jump__button:hover{border-color:#a1a1aa;background:var(--soft)}.page-jump__button.is-active{border-color:var(--fg);background:var(--fg);color:var(--card)}.page-jump__button:disabled{opacity:.38;cursor:not-allowed}.page-jump__pager{display:flex;align-items:center;gap:6px;min-width:0;margin-left:auto}.page-jump__nav{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--fg);font-size:16px;cursor:pointer}.page-jump__nav:hover:not(:disabled){border-color:var(--fg);background:var(--soft)}.page-jump__nav:disabled{opacity:.3;cursor:not-allowed}.page-jump__status{min-width:128px;color:var(--muted);font-size:11px;line-height:1.35;text-align:center;white-space:nowrap}
+    .preview-template-meta{margin-bottom:14px;padding:2px 4px 0}.preview-template-meta strong{display:block;font-size:18px}
+    .preview-modal__preview{container:preview-panel / inline-size}
+    .page-jump{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-width:0;border-bottom:1px solid var(--inner-line,var(--line))}
+    .page-jump__label{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+    .page-jump__buttons,.page-jump__pager{display:flex;align-items:center;gap:2px}
+    .page-jump__button,.page-jump__nav{border:0;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+    .page-jump__button{position:relative;padding:8px 10px 10px;font-size:14px;line-height:1.4;white-space:nowrap}
+    .page-jump__button:hover:not(:disabled),.page-jump__nav:hover{color:var(--fg);background:var(--soft);border-radius:5px}
+    .page-jump__button.is-active{color:var(--fg);font-weight:700}
+    .page-jump__button.is-active::after{position:absolute;content:"";height:3px;inset:auto 8px 1px;border-radius:3px;background:var(--accent)}
+    .page-jump__button:disabled{opacity:.42;cursor:default}
+    .page-jump__nav{width:28px;height:28px;padding:0;font-size:17px}
+    .page-jump__nav:disabled{display:none}
+    .page-jump__status{color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .page-jump button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+    @container preview-panel (max-width: 570px){
+      .page-jump{grid-template-columns:1fr auto;gap:2px 8px}
+      .page-jump__buttons{grid-column:1/-1;grid-row:2;flex-wrap:wrap}
+      .page-jump__pager{grid-column:2;grid-row:1}
+      .page-jump__button{padding-inline:8px}
+    }
     .theme-picker {
       display:grid;
       gap:8px;
@@ -1184,7 +1215,7 @@
       .md-content { font-size: 15px; }
       .custom-field { grid-template-columns:34px 70px minmax(0,1fr); }
     }
-    @media(max-width:800px){.preview-modal__header{padding:0 12px}.preview-modal__body{min-height:720px;padding:12px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.preview-modal__controls{max-height:260px;padding:0 0 12px;border-right:0;border-bottom:1px solid var(--line)}.theme-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.theme-picker.palette-presets{display:block}.preview-toolbar__reset{display:none}.page-jump{flex-wrap:wrap}.page-jump__pager{width:100%;margin-left:0}.page-jump__status{flex:1}}
+    @media(max-width:800px){.preview-modal__header{padding:0 12px}.preview-modal__body{min-height:720px;padding:12px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.preview-modal__controls{max-height:260px;padding:0 0 12px;border-right:0;border-bottom:1px solid var(--line)}.theme-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.theme-picker.palette-presets{display:block}.preview-toolbar__reset{display:none}}
     @media (max-width: 1040px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media (max-width: 700px){.grid{grid-template-columns:1fr}}
     html[data-page="templates"] .wrap{padding-top:26px}
@@ -1213,7 +1244,6 @@
     html[data-page="templates"] .template-use-inline{height:44px;min-height:44px;padding:0 15px;border-color:var(--line);border-radius:10px;background:#fff;color:#18181b;white-space:nowrap}
     html[data-page="templates"] .template-use-inline:hover{border-color:#a1a1aa;background:#fafafa}
     [data-appearance="dark"] .template-action.template-use-inline{background:#fff!important;color:#18181b!important;border-color:#d4d4d8!important}
-      .page-jump{flex-wrap:wrap}.page-jump__buttons{flex-wrap:wrap}
   </style>
   <style>
     :root { color-scheme: light; }
@@ -1355,7 +1385,6 @@
     :root[data-ui-style="doodle"] .palette-dropdown__menu{box-shadow:0 8px 24px rgba(41,37,37,.12)}
     :root[data-ui-style="doodle"] .palette-dropdown__menu .theme-option.active{border:2px solid var(--fg);background:var(--accent-soft)}
     :root[data-ui-style="doodle"] .custom-palette{gap:0;padding:0;border:0;border-radius:0;background:transparent}
-    :root[data-ui-style="doodle"] .page-jump__button.is-active{border-color:var(--fg);background:var(--accent);color:var(--fg)}
     :root[data-ui-style="doodle"] .custom-field{
       grid-template-columns:32px minmax(58px,1fr) 94px;
       gap:10px;
@@ -1563,6 +1592,7 @@
             </span>
           </label>
         </div>
+        <div id="workbench-template-editor"></div>
       </section>
           </details>
         </li>
@@ -1908,7 +1938,7 @@
     render();
   </script>
   <script src="assets/logo-library.js"></script>
-  <script src="assets/generator.js?v=local-prompt"></script>
+  <script src="assets/generator.js?v=workbench-editor"></script>
 
   <!-- marked.js for markdown parsing; highlight.js for code highlighting -->
   <!-- We load them with a small fallback loader so that a single CDN failure doesn't break the reader. -->
@@ -2214,7 +2244,7 @@
       </header>
       <div id="preview-modal-body" class="preview-modal__body">
         <aside class="preview-modal__controls">
-          <div class="preview-template-meta"><strong id="preview-modal-title">模板设计</strong><span id="preview-template-description">调整配色和字体，右侧实时显示效果。</span></div>
+          <div class="preview-template-meta"><strong id="preview-modal-title">模板设计</strong></div>
           <details class="design-group" open>
             <summary>配色</summary>
             <div class="design-group__body">
@@ -2246,7 +2276,7 @@
             </div>
           </details>
         </aside>
-        <div class="preview-modal__preview"><div class="page-jump" aria-label="常用页面快速定位"><span class="page-jump__label">常用页面</span><div class="page-jump__buttons"><button type="button" class="page-jump__button" data-preview-page="chapter" data-page-label="章节分页">章节分页</button><button type="button" class="page-jump__button" data-preview-page="transition" data-page-label="转场页面">转场页面</button><button type="button" class="page-jump__button" data-preview-page="comparison" data-page-label="对比页面">对比页面</button><button type="button" class="page-jump__button" data-preview-page="image" data-page-label="图文页面">图文页面</button><button type="button" class="page-jump__button" data-preview-page="steps" data-page-label="步骤页面">步骤页面</button></div><div class="page-jump__pager"><button type="button" class="page-jump__nav" id="page-jump-prev" aria-label="上一张同类页面" disabled>←</button><span id="page-jump-status" class="page-jump__status">选择一种常用页面</span><button type="button" class="page-jump__nav" id="page-jump-next" aria-label="下一张同类页面" disabled>→</button></div></div><div id="preview-stage" class="preview-modal__stage"><div id="preview-viewport" class="preview-modal__viewport"><iframe id="preview-iframe" class="preview-modal__iframe" hidden title="模板预览"></iframe></div></div></div>
+        <div class="preview-modal__preview"><div class="page-jump" role="group" aria-label="常用页面快速定位"><span class="page-jump__label">常用页面</span><div class="page-jump__buttons"><button type="button" class="page-jump__button" data-preview-page="chapter" aria-pressed="false">章节</button><button type="button" class="page-jump__button" data-preview-page="transition" aria-pressed="false">转场</button><button type="button" class="page-jump__button" data-preview-page="comparison" aria-pressed="false">对比</button><button type="button" class="page-jump__button" data-preview-page="dialogue" aria-pressed="false">对话</button><button type="button" class="page-jump__button" data-preview-page="image" aria-pressed="false">图文</button><button type="button" class="page-jump__button" data-preview-page="steps" aria-pressed="false">步骤</button></div><div class="page-jump__pager"><button type="button" class="page-jump__nav" id="page-jump-prev" aria-label="上一张同类页面" disabled>←</button><span id="page-jump-status" class="page-jump__status" role="status"></span><button type="button" class="page-jump__nav" id="page-jump-next" aria-label="下一张同类页面" disabled>→</button></div></div><div id="preview-stage" class="preview-modal__stage"><div id="preview-viewport" class="preview-modal__viewport"><iframe id="preview-iframe" class="preview-modal__iframe" hidden title="模板预览"></iframe></div></div></div>
       </div>
     </div>
   </div>
@@ -2260,7 +2290,6 @@
     const previewIframe = document.getElementById('preview-iframe');
     const previewStage = document.getElementById('preview-stage');
     const previewViewport = document.getElementById('preview-viewport');
-    const previewDescription = document.getElementById('preview-template-description');
     const headingFont = document.getElementById('preview-heading-font');
     const bodyFont = document.getElementById('preview-body-font');
     const headingSize = document.getElementById('preview-heading-size');
@@ -2271,6 +2300,9 @@
     const pageJumpStatus = document.getElementById('page-jump-status');
     const pageJumpPrevious = document.getElementById('page-jump-prev');
     const pageJumpNext = document.getElementById('page-jump-next');
+    const workbenchEditor = document.getElementById('workbench-template-editor');
+    let currentThemeKey = '';
+    let workbenchExpanded = true;
     let currentTemplateUrl = '';
     let currentTemplateName = '';
     let currentTemplateSlug = '';
@@ -2281,6 +2313,7 @@
     let activePreviewPage = '';
     let activePreviewPageIndex = 0;
     const previewPageSelectors = {
+      dialogue: '[data-layout="dialogue"]',
       chapter: '[data-layout="chapter"]',
       transition: '[data-transition-series],.transition-slide',
       comparison: '[data-layout="comparison"],.layout-comparison,.slide-comparison,.comparison-slide',
@@ -2388,8 +2421,9 @@
         const count = previewPageTargets(button.dataset.previewPage).length;
         const available = count > 0;
         button.disabled = !available;
-        button.classList.toggle('is-active', available && button.dataset.previewPage === activePreviewPage);
-        button.textContent = button.dataset.pageLabel;
+        const selected = available && button.dataset.previewPage === activePreviewPage;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
       });
       const activeCount = activePreviewPage ? previewPageTargets(activePreviewPage).length : 0;
       pageJumpPrevious.disabled = activeCount < 2;
@@ -2441,7 +2475,9 @@
       }
       activePreviewPage = type;
       refreshPageJumpAvailability();
-      if (announce) pageJumpStatus.textContent = `${activePreviewPageIndex + 1} / ${targets.length} · 第 ${index + 1} 页`;
+      pageJumpStatus.textContent = targets.length > 1
+        ? `${activePreviewPageIndex + 1}/${targets.length} · 第 ${index + 1} 页`
+        : `第 ${index + 1} 页`;
       return true;
     }
 
@@ -2552,7 +2588,23 @@
       return { bg: values.bg, surface: values.surface, primary: values.primary, accent: values.accent, secondary: values.secondary, tertiary: values.tertiary, text: values.text, 'text-muted': values.muted, 'text-light': values.muted, border: values.border };
     }
 
-    function loadPreview(url, theme, themeName, vars) {
+    function editorSelection() {
+      const item = findTemplate(currentTemplateSlug);
+      const preset = getThemeList(item).find(theme => theme.key === currentThemeKey);
+      return {
+        slug:item.slug, themeKey:currentThemeKey, paletteName:currentThemeName,
+        name:item.themes ? item.name + ' · ' + currentThemeName : item.name,
+        path:currentTemplateUrl, image:preset?.image || item.image,
+        desc:preset?.desc || item.tagline, vars:{...currentVars}
+      };
+    }
+
+    function syncWorkbenchSelection() {
+      if (previewModal.parentElement === workbenchEditor) window.updateGenerationTemplate(editorSelection());
+    }
+
+    function loadPreview(url, theme, themeName, vars, save = true) {
+      if (theme !== 'custom') currentThemeKey = theme;
       const separator = url.includes('?') ? '&' : '?';
       previewNonce += 1;
       currentVars = { ...(vars || {}) };
@@ -2567,6 +2619,7 @@
       fitPreview();
       window.setTimeout(injectVars, 80);
       previewTitle.textContent = themeName ? `${currentTemplateName} · ${themeName}` : currentTemplateName;
+      if (save) syncWorkbenchSelection();
     }
 
     function closePalettePreview() {
@@ -2597,7 +2650,7 @@
       trigger.setAttribute('aria-label', `当前配色：${theme.name}，点击展开其他配色`);
     }
 
-    function openPalettePreview(url, name, slug, initialTheme) {
+    function openPalettePreview(url, name, slug, initialTheme, {inWorkbench=false, saved=null, scroll=true} = {}) {
       const item = findTemplate(slug);
       if (!item) return;
       currentTemplateUrl = url;
@@ -2605,28 +2658,32 @@
       currentTemplateSlug = slug;
       activePreviewPage = '';
       activePreviewPageIndex = 0;
-      pageJumpStatus.textContent = '选择一种常用页面';
+      pageJumpStatus.textContent = '';
       pageJumpPrevious.disabled = true;
       pageJumpNext.disabled = true;
       pageJumpButtons.forEach((button) => {
         button.disabled = false;
         button.classList.remove('is-active');
+        button.setAttribute('aria-pressed', 'false');
       });
-      headingFont.value = 'template';
-      bodyFont.value = 'template';
-      headingSize.value = '1';
-      bodySize.value = '1';
-      previewDescription.textContent = item.tagline || '调整配色和字体，右侧实时显示效果。';
+      const vars = saved?.vars || {};
+      const fontKey = value => Object.keys(fontStacks).find(key => fontStacks[key] === value) || 'template';
+      headingFont.value = fontKey(vars['font-heading']);
+      bodyFont.value = fontKey(vars['font-body']);
+      headingSize.value = vars['font-heading-scale'] || '1';
+      bodySize.value = vars['font-body-scale'] || '1';
 
-      const activeCard = grid.querySelector(`.template-card[data-card-slug="${slug}"]`);
-      document.querySelectorAll('.template-card.is-designing').forEach((card) => card.classList.remove('is-designing'));
-      if (activeCard) {
-        activeCard.classList.add('is-designing');
+      document.querySelectorAll('.template-card.is-designing').forEach(card => card.classList.remove('is-designing'));
+      if (inWorkbench) {
+        if (previewModal.parentElement !== workbenchEditor) workbenchEditor.append(previewModal);
+      } else {
+        grid.querySelector(`.template-card[data-card-slug="${slug}"]`)?.classList.add('is-designing');
         grid.insertAdjacentElement('afterend', previewModal);
       }
       previewModal.hidden = false;
-      previewModalBody.hidden = false;
-      previewPanelToggle.setAttribute('aria-expanded', 'true');
+      const expanded = !inWorkbench || workbenchExpanded;
+      previewModalBody.hidden = !expanded;
+      previewPanelToggle.setAttribute('aria-expanded', String(expanded));
       previewTitle.textContent = `选择 ${name} 配色`;
       themePicker.hidden = false;
       themePicker.innerHTML = `
@@ -2665,10 +2722,11 @@
 
       updatePaletteDropdown(selected, item);
       configurePaletteFields(selected.template || item.template);
-      syncCustomFields(selected.vars || {});
+      const paletteVars = saved?.vars || selected.vars || {};
+      syncCustomFields(paletteVars);
       currentTemplateUrl = selected.template || url;
-      loadPreview(currentTemplateUrl, selected.key, selected.name, selected.vars || {});
-      window.requestAnimationFrame(() => previewModal.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      loadPreview(currentTemplateUrl, selected.key, saved?.paletteName || selected.name, paletteVars, false);
+      if (scroll) window.requestAnimationFrame(() => previewModal.scrollIntoView({ behavior:'smooth', block:'start' }));
     }
 
     previewIframe.addEventListener('load', () => {
@@ -2722,6 +2780,7 @@
       if (headingSize.value === '1') delete currentVars['font-heading-scale']; else currentVars['font-heading-scale'] = headingSize.value;
       if (bodySize.value === '1') delete currentVars['font-body-scale']; else currentVars['font-body-scale'] = bodySize.value;
       injectVars();
+      syncWorkbenchSelection();
     }
     headingFont.addEventListener('change', applyTypography);
     bodyFont.addEventListener('change', applyTypography);
@@ -2754,12 +2813,13 @@
       const expanded=previewPanelToggle.getAttribute('aria-expanded')==='true';
       previewPanelToggle.setAttribute('aria-expanded',String(!expanded));
       previewModalBody.hidden=expanded;
+      if (previewModal.parentElement === workbenchEditor) workbenchExpanded = !expanded;
     });
 
     document.getElementById('preview-use-template').addEventListener('click',()=>{
       const item=findTemplate(currentTemplateSlug);
       if(!item||typeof window.useGenerationTemplate!=='function')return;
-      window.useGenerationTemplate({name:`${currentTemplateName} · ${currentThemeName}`,path:currentTemplateUrl,vars:derivedVars(currentVars),image:item.image,desc:'从设计工作台选择'});
+      window.useGenerationTemplate(editorSelection());
       closePalettePreview();
       location.hash='generator';
     });
@@ -2942,35 +3002,37 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || previewModal.hidden) return;
+      if (e.key !== 'Escape' || previewModal.hidden || !previewModal.getClientRects().length) return;
+      if (previewModal.parentElement === workbenchEditor) { closePaletteDropdown(); return; }
       e.preventDefault();
       closePalettePreview();
     });
 
-    function openDefaultTemplateEditor() {
-      const templatesPage = document.getElementById('templates');
-      if (!templatesPage || templatesPage.hidden || !previewModal.hidden) return;
-      const card = grid.querySelector('.template-card[data-card-slug="doodle-cream"]') || grid.querySelector('.template-card');
-      const preview = card && card.querySelector('[data-preview]');
-      if (!card || !preview) return;
-      openPalettePreview(
-        preview.dataset.preview,
-        preview.dataset.name,
-        preview.dataset.slug,
-        preview.dataset.previewTheme
-      );
+    function openSelectedEditor(inWorkbench) {
+      const selected = window.getGenerationTemplate();
+      const item = findTemplate(selected.slug);
+      if (item) openPalettePreview(selected.path, item.name, item.slug, selected.themeKey,
+        {inWorkbench, saved:selected, scroll:false});
     }
 
-    window.addEventListener('hashchange', () => {
-      if (location.hash.slice(1) === 'templates') window.setTimeout(openDefaultTemplateEditor, 0);
+    function placeTemplateEditor() {
+      if (!document.getElementById('generator').hidden) {
+        if (previewModal.hidden || previewModal.parentElement !== workbenchEditor) openSelectedEditor(true);
+      } else if (!document.getElementById('templates').hidden) {
+        if (previewModal.hidden || previewModal.parentElement === workbenchEditor) openSelectedEditor(false);
+      }
+    }
+
+    document.getElementById('generation-template').addEventListener('input', () => {
+      if (!document.getElementById('generator').hidden) openSelectedEditor(true);
     });
+    window.addEventListener('hashchange', () => window.setTimeout(placeTemplateEditor, 0));
+    document.addEventListener('DOMContentLoaded', placeTemplateEditor);
     document.addEventListener('click', (e) => {
-      const jump = e.target.closest('[data-editor-jump]');
-      if (!jump) return;
-      openDefaultTemplateEditor();
-      previewModal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!e.target.closest('[data-editor-jump]')) return;
+      placeTemplateEditor();
+      previewModal.scrollIntoView({ behavior:'smooth', block:'start' });
     });
-    if (location.hash.slice(1) === 'templates') window.setTimeout(openDefaultTemplateEditor, 0);
   })();
   </script>
   <script>

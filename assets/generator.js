@@ -6,18 +6,36 @@
   templates.forEach(item => {
     const variants = item.themes || [];
     if (variants.length) {
-      variants.forEach(theme => options.push({name:item.name+' · '+theme.name, path:theme.template||item.template, vars:theme.vars||{}, image:theme.image||item.image, desc:theme.desc||item.tagline||''}));
+      variants.forEach(theme => options.push({slug:item.slug, themeKey:theme.key, name:item.name+' · '+theme.name, path:theme.template||item.template, vars:theme.vars||{}, image:theme.image||item.image, desc:theme.desc||item.tagline||''}));
     } else {
-      options.push({name:item.name, path:item.template, vars:{}, image:item.image, desc:item.tagline||'模板默认风格'});
+      options.push({slug:item.slug, themeKey:'default', name:item.name, path:item.template, vars:{}, image:item.image, desc:item.tagline||'模板默认风格'});
     }
   });
   options.forEach((item,i) => el('template').add(new Option(item.name,String(i))));
   const templateButton=document.getElementById('generation-template-button');
   const templateMenu=document.getElementById('generation-template-menu');
+  const presets=options.slice();
+  let editedTemplate=null;
+  function selectedTemplate(){
+    return editedTemplate || options[Number(el('template').value)];
+  }
+  function styleOverrides(selected){
+    const vars=selected.vars;
+    if(!Object.keys(vars).length)return '';
+    let instructions='所选配色和样式覆盖值：'+JSON.stringify(vars);
+    if(Object.keys(vars).some(key=>key.startsWith('font-'))){
+      instructions+='\n将 font-heading、font-body 分别应用于标题和正文；有对应的 -scale 设置时，按倍率调整模板原有字号。';
+    }
+    return instructions;
+  }
+  window.getGenerationTemplate=()=>{
+    const item=selectedTemplate();
+    return {...item, vars:{...item.vars}};
+  };
   templateMenu.innerHTML=options.map((item,i)=>`<button type="button" class="generation-template-option" role="option" data-template-index="${i}" aria-selected="${i===0}"><img src="${item.image}" alt="" loading="lazy" decoding="async"><span><strong>${item.name}</strong><small>${item.desc}</small></span></button>`).join('');
   function syncTemplatePicker(){
     const selected=el('template').value;
-    const item=options[Number(selected)];
+    const item=selectedTemplate();
     templateButton.innerHTML=`<img src="${item.image}" alt="" decoding="async"><span><strong>${item.name}</strong><small>${item.desc}</small></span><span class="generation-template-chevron" aria-hidden="true"></span>`;
     templateMenu.querySelectorAll('[data-template-index]').forEach(option=>option.setAttribute('aria-selected',String(option.dataset.templateIndex===selected)));
   }
@@ -31,14 +49,21 @@
     if(!option)return;
     el('template').value=option.dataset.templateIndex;
     el('template').dispatchEvent(new Event('input',{bubbles:true}));
-    syncTemplatePicker();
     setTemplateMenu(false);
   });
+  window.updateGenerationTemplate=item=>{
+    const index=presets.findIndex(option=>option.slug===item.slug && option.themeKey===item.themeKey);
+    if(index>=0)el('template').value=String(index);
+    const base=options[Number(el('template').value)];
+    editedTemplate={...base,...item,vars:{...item.vars}};
+    invalidate();
+    syncTemplatePicker();
+  };
   window.useGenerationTemplate=(item)=>{
     const signature=JSON.stringify([item.path,item.vars||{}]);
     let index=options.findIndex(option=>JSON.stringify([option.path,option.vars||{}])===signature);
     if(index<0){
-      index=options.push({name:item.name,path:item.path,vars:item.vars||{},image:item.image,desc:item.desc||'自定义配色'})-1;
+      index=options.push({...item,vars:{...item.vars},desc:item.desc||'自定义配色'})-1;
       el('template').add(new Option(item.name,String(index)));
       templateMenu.insertAdjacentHTML('beforeend',`<button type="button" class="generation-template-option" role="option" data-template-index="${index}" aria-selected="false"><img src="${item.image}" alt="" loading="lazy" decoding="async"><span><strong>${item.name}</strong><small>${item.desc||'自定义配色'}</small></span></button>`);
     }
@@ -92,7 +117,7 @@
   el('source').addEventListener('input',update);
   el('name').addEventListener('input',invalidate);
   ['occasion','page-count','goal'].forEach(id=>el(id).addEventListener('input',invalidate));
-  el('template').addEventListener('input',()=>{invalidate();syncTemplatePicker();});
+  el('template').addEventListener('input',()=>{editedTemplate=null;invalidate();syncTemplatePicker();});
   el('file').addEventListener('change',async()=>{
     const file=el('file').files[0];
     if(!file)return;
@@ -119,6 +144,9 @@
 如果所选模板是 doodle-cream 或 doodle-cream-dark（白纸暖黄、黑纸暖黄手绘主题），章节分页必须复用模板的 .chapter-layout 和 .chapter-heading：左侧暖黄手绘大圆内放两位编号，右侧大标题、关键词荧光笔高亮和一句说明；不加 CHAPTER 英文标签、竖线或底部进度轴。以下进度轴规则仅适用于其他主题。
 保留模板原有转场布局，并提供新增的 [data-layout="chapter"] 章节进度轴版式。章节分隔优先使用新增版式：左侧大号两位章节编号，右侧 CHAPTER 当前章 / 总章数、标题与简短说明，底部完整章节进度轴。已完成章节用勾选实心点，当前章节用强调色大圆点，后续章节用空心点；同步更新编号、总数、标签和 aria-current="step"。章节数按真实内容决定，不照抄示例八章；长目录分组展示，避免挤压。颜色、字体沿用所选主题。原有转变页用于前后变化的表达，仍可自由使用，不被新布局替换。导演模式仅在原稿指定章节分隔镜头时使用，不额外加页。
 
+【Doodle Cream 转场选型】
+使用白纸暖黄或黑纸暖黄时，按稿件的承接方式选用模板示例：抛出尚待回答的问题用提问页，从讲原理进入操作演示用实操页，收束内容并回答开场问题用回扣页。进入明确的新章节时仍可使用章节分页。导演模式按已有镜头选版式。
+
 【系列转变页规则】
 完整扫描稿件中的“转变一／转变二／转变三”“转变 1／2／3”以及“从……变成……”等连续结构。只要同一段落中出现两个或更多转变，它们就是同一个转变系列：每个转变单独占一页，不得合并、漏掉或改写前后状态。
 优先直接复用所选模板源码中的 .transition-slide、.transition-stage、.transition-kicker、.transition-copy、.transition-side 和 .transition-arrow 结构；模板没有现成结构时，先按模板视觉语言设计第一张，再将同一 DOM 结构和同一组 CSS 类原样复用到该系列全部页面。
@@ -132,10 +160,9 @@
     if(!selected)return '';
     const isDoodle=selected.path.includes('doodle-cream')||/Doodle Cream/.test(selected.name);
     if(isDoodle)return `【Doodle Cream 页面背景硬规则（最高优先级）】
-此规则高于模板源码中的默认背景变量和“配色覆盖”字段。仅封面页与最后一页允许按内容需要使用整页黄色背景；这不是必须项。
-除封面和最后一页之外，所有内容页（包括目录、数据、案例、步骤、步骤详情、转场、对比与总结前页）的 .slide 整页背景必须统一为 #FFFEFB，并应使用 CSS 明确锁定，例如 .slide:not(:first-child):not(:last-child){background:#FFFEFB!important}。
+除封面和最后一页外，所有内容页的 .slide 整页背景统一使用所选配色中的 paper 变量（${selected.vars.paper}）。封面与最后一页可按内容需要使用强调色背景。
 禁止把黄色、主色、强调色、渐变或大面积色块铺成内容页整页背景；黄色只能用于标签、短下划线、数字、按钮或小面积强调，不得成为页面主体底色。不得为了制造节奏而交替使用黄色页。
-交付前读取每个非首尾 .slide 的 computed backgroundColor，必须全部为 rgb(255, 254, 251)。`;
+交付前核对内容页的实际背景色与用户选择的纸张色一致。`;
     if(!selected.path.includes('purple-gold-presentation'))return '';
     const isDark=/紫金暗色|黑绿专业/.test(selected.name)||['#08090D','#0A0A0F'].includes(String(selected.vars&&selected.vars.bg||'').toUpperCase());
     if(!isDark)return '';
@@ -192,7 +219,7 @@
       invalidate();
       const director = mode() === 'director';
       const kind = director ? '导演稿' : '逐字稿';
-      const selected = options[Number(el('template').value)];
+      const selected = selectedTemplate();
       const file = el('file').files[0];
       const useFile = file && importedText === text && text;
       const manuscript = useFile ? '@' + file.name : text ? '下面这份稿件' : '@我的' + kind;
@@ -204,7 +231,7 @@
           : '这份演示用于' + el('occasion').value + '。请先理清讲述顺序，再安排每页要讲的重点。页数' + (el('page-count').value === '由内容决定' ? '由内容决定。' : '控制在 ' + el('page-count').value + '。'),
         !director && goal ? '希望观众看完后能' + goal + '。' : '',
         '请沿用「' + selected.name + '」的版式，模板文件在 ' + selected.path + '。',
-        Object.keys(selected.vars).length ? '所选配色和样式覆盖值：' + JSON.stringify(selected.vars) : '',
+        styleOverrides(selected),
         '把成品另存到 output/，' + (title ? '标题用「' + title + '」。' : '标题从稿件中提炼。') + '保留原稿和模板。',
         text && !useFile ? '【稿件】\n' + text : ''
       ];
@@ -222,7 +249,7 @@
       el('check').textContent='镜头编号无法确认或存在重复、跳号。请使用从镜 01 开始的连续编号，核对缺失镜头后再生成。';return;
     }
     invalidate();
-    const ticket=revision, selected=options[Number(el('template').value)];
+    const ticket=revision, selected=selectedTemplate();
     const plan=selectedMode==='presentation'?[`【本次规划约束】`,
       `使用场景：${el('occasion').value}`,
       `期望页数：${el('page-count').value}`,
@@ -253,7 +280,8 @@
         plan,
         characterPolicy,
         selectedMode==='director'?'镜头总数：'+ids.length+'；编号：'+ids.join(', '):'',
-        '所选模板：'+selected.name+'\n配色覆盖：'+JSON.stringify(selected.vars),
+        '所选模板：'+selected.name,
+        styleOverrides(selected),
         '【稿件开始】\n'+text+'\n【稿件结束】',
         '【模板源码开始】\n'+preparedTemplate+'\n【模板源码结束】'].filter(Boolean).join('\n\n');
       el('copy').disabled=el('download').disabled=false;

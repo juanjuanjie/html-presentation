@@ -38,7 +38,113 @@
 .chapter-copy .chapter-title{margin:0;color:var(--ink);font-size:clamp(44px,6.5vw,125px);line-height:1.25;overflow-wrap:anywhere}
 .chapter-copy .chapter-description{margin:3vh 0 0;color:var(--ink);font-size:clamp(20px,2.1vw,40px);line-height:1.6}
 @media(max-width:600px){.chapter-layout{inset:12% 8% 22%}.chapter-heading{grid-template-columns:1fr;gap:32px}.chapter-number{width:160px;font-size:76px;border-width:3px}.chapter-copy .chapter-title{font-size:44px}.chapter-copy .chapter-description{font-size:21px;margin-top:18px}}
-</style>
+
+
+    /* Three ways to move the lesson forward: ask, demonstrate and revisit. */
+    .lesson-bridge{width:min(100%,1280px);margin:0 auto 5vh;text-align:center}
+    .lesson-bridge h2{font-size:clamp(32px,min(5.5vw,8.4vh),90px);line-height:1.2}
+    .bridge-question{width:fit-content;max-width:100%;position:relative;padding:clamp(20px,4vw,64px);border:3px solid var(--line);border-radius:38px 52px 32px 45px;background:var(--surface,var(--paper))}
+    .bridge-question::after{content:"";position:absolute;bottom:-16px;left:18%;width:27px;height:27px;border:solid var(--line);border-width:0 3px 3px 0;background:inherit;transform:skew(-16deg) rotate(45deg)}
+    .bridge-question p,.bridge-practice p,.bridge-recall p{margin-bottom:.7em;color:var(--muted);font-size:clamp(17px,min(2.2vw,3.6vh),36px)}
+    .bridge-practice{display:flex;align-items:center;justify-content:center;gap:clamp(16px,5vw,84px);text-align:left}
+    .bridge-film{width:clamp(88px,20vw,286px);height:auto;flex:none;color:var(--ink)}
+    .bridge-clapper{transform-origin:25px 72px}
+    .bridge-recall blockquote{display:inline-block;margin:0;padding:.15em .7em;border-left:3px solid var(--line);color:var(--muted);font-size:clamp(22px,3.2vw,54px)}
+    .bridge-recall svg{display:block;height:clamp(30px,6.3vh,70px);width:auto;margin:.45em auto;color:var(--yellow-deep)}
+    .bridge-recall h2 span{border-bottom:.09em solid var(--yellow-deep)}
+    @media(prefers-reduced-motion:no-preference){
+      .active .bridge-question{animation:transitionRise .38s ease backwards}
+      .active .bridge-clapper{animation:bridge-clap .58s ease-out backwards}
+      @keyframes bridge-clap{0%{transform:rotate(-14deg)}70%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+      .active .bridge-recall path{stroke-dasharray:1;animation:bridge-return .65s ease-out backwards}
+      @keyframes bridge-return{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+      .active .bridge-recall h2{animation:transitionRise .35s .45s ease backwards}
+    }
+    @media(prefers-reduced-motion:reduce){.slide.bridge-slide.active{animation:none}}
+
+
+    /* The opening circles share the same nodes as the docked step bar. */
+    .workflow-intro{
+      --badge-width:clamp(54px,4.2vw,68px);
+      --badge-height:clamp(52px,4vw,65px);
+      --opening-circle:clamp(44px,min(18vw,23vh),192px);
+      --opening-gap:clamp(6px,2.3vw,44px);
+    }
+    .workflow-intro .flow-overview,.workflow-intro .flow-node{position:relative;z-index:1}
+    .workflow-intro .workflow-badge{width:var(--badge-width);height:var(--badge-height);position:relative;display:grid;place-items:center}
+    .workflow-intro .workflow-badge strong{position:absolute}
+    .workflow-intro .workflow-badge b{font:inherit}
+    .workflow-intro .flow-node span{position:relative}
+    @media(prefers-reduced-motion:no-preference){
+      .workflow-intro.active :is(.stack,.flow-overview,.flow-node,.workflow-badge strong,.workflow-badge b,.flow-node span){
+        animation-duration:3.5s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-fill-mode:both;
+      }
+      .workflow-intro.active .stack{animation-name:workflow-dock}
+      .workflow-intro.active .flow-overview{animation-name:workflow-width}
+      .workflow-intro.active .flow-node{animation-name:workflow-pitch}
+      .workflow-intro.active .workflow-badge strong{animation-name:workflow-circle}
+      .workflow-intro.active .workflow-badge b{animation-name:workflow-number}
+      .workflow-intro.active .flow-node span{animation-name:workflow-label}
+      .workflow-intro.active .flow-detail{animation:workflow-reveal .5s 3.5s ease-out both}
+      @keyframes workflow-reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+      @keyframes workflow-dock{
+        0%,32%{transform:translateY(calc(50% - var(--badge-height) / 2))}
+        100%{transform:translateY(0)}
+      }
+      @keyframes workflow-width{
+        0%,32%{width:calc(5 * var(--opening-circle) + 4 * var(--opening-gap));padding-inline:0}
+        100%{width:100%}
+      }
+      @keyframes workflow-pitch{0%,32%{flex-basis:var(--opening-circle)}}
+      @keyframes workflow-circle{
+        0%,32%{width:var(--opening-circle);height:var(--opening-circle)}
+        0%,78%{background-color:var(--surface,#fff);border-color:var(--line);box-shadow:none;color:var(--ink)}
+        100%{width:var(--badge-width);height:var(--badge-height)}
+      }
+      @keyframes workflow-number{
+        0%,32%{font-size:clamp(19px,3.2vw,48px);transform:translateY(calc(-.15 * var(--opening-circle)))}
+        100%{transform:none}
+      }
+      @keyframes workflow-label{
+        0%,32%{font-size:clamp(12px,2.4vw,28px);transform:translateY(calc(-50% - 12px - var(--badge-height) / 2 + .14 * var(--opening-circle)))}
+        100%{transform:none}
+      }
+    }
+    @media(max-width:800px){
+      .workflow-intro{--opening-gap:1.8vw}
+      .workflow-intro .flow-detail{grid-template-columns:auto minmax(0,1fr);gap:clamp(10px,3vw,24px)}
+      .workflow-intro .flow-focus{width:clamp(66px,18vw,130px);padding:6px;border-width:3px}
+      .workflow-intro .flow-focus b{font-size:clamp(24px,6vw,44px)}
+      .workflow-intro .flow-focus span{font-size:clamp(13px,2.6vw,20px)}
+      .workflow-intro .flow-copy h3{font-size:clamp(20px,4vw,32px)}
+      .workflow-intro .flow-copy ul{margin-top:10px;gap:7px}
+      .workflow-intro .flow-copy li{padding-left:1.25em;font-size:clamp(14px,2.6vw,20px)}
+    }
+    @media(prefers-reduced-motion:reduce){.workflow-intro.active{animation:none}}
+
+    /* Dialogue example: presenter on the right, guest replies on the left. */
+    .dialogue-slide{padding:4vh 7vw max(18vh,112px)}
+    .dialogue{width:min(100%,1200px);text-align:left}
+    .dialogue h2{text-align:center;margin-bottom:clamp(12px,3vh,32px);font-size:clamp(30px,min(5vw,7vh),78px)}
+    .dialogue-turn{display:flex;align-items:flex-start;gap:clamp(9px,1.3vw,24px)}
+    .dialogue-turn + .dialogue-turn{margin-top:clamp(8px,1.6vh,18px)}
+    .dialogue-turn--presenter{justify-content:flex-end}
+    .dialogue-avatar{flex:none;width:clamp(38px,min(7vw,9vh),94px);aspect-ratio:1;border:2px solid var(--line);border-radius:50%;background:var(--surface,var(--paper));color:var(--ink)}
+    .dialogue-turn--presenter .dialogue-avatar{object-fit:cover;object-position:center 18%;border-color:var(--yellow-deep)}
+    .dialogue-messages{display:grid;justify-items:start;gap:clamp(3px,.7vh,9px);max-width:78%}
+    .dialogue-turn--presenter .dialogue-messages{justify-items:end}
+    .dialogue-name{font-size:clamp(14px,1.45vw,25px);color:var(--muted)}
+    .dialogue-bubble{padding:.29em .72em;border:2px solid var(--line);border-radius:3px 18px 16px 19px;background:var(--surface,var(--paper));font-size:clamp(17px,min(2.7vw,4.1vh),44px);line-height:1.32}
+    .dialogue-turn--presenter .dialogue-bubble{border-radius:18px 3px 19px 16px;background:var(--yellow);color:var(--accent-ink,#211b0d)}
+    @media(prefers-reduced-motion:reduce){.slide.dialogue-slide.active{animation:none}}
+    @media(prefers-reduced-motion:no-preference){
+      .dialogue-slide.active .dialogue-turn,.dialogue-slide.active .dialogue-replies .dialogue-bubble{animation:dialogue-arrive .32s ease-out backwards}
+      .dialogue-slide.active .dialogue-replies{animation-delay:.65s}
+      .dialogue-slide.active .dialogue-replies .dialogue-bubble{animation-delay:.78s}
+      .dialogue-slide.active .dialogue-replies .dialogue-bubble:last-child{animation-delay:1.65s}
+      @keyframes dialogue-arrive{from{opacity:0;transform:translateY(.35em)}to{opacity:1;transform:translateY(0)}}
+    }
+  </style>
   <style id="doodle-reusable-media-layouts">
     .doodle-comparison__panel:first-child{background:var(--yellow);color:#211b0d;box-shadow:8px 9px 0 #171717}
     .doodle-comparison__panel.is-new{background:var(--compare-purple,#d8d6ff);color:#211b0d;box-shadow:-8px 9px 0 #171717}
@@ -142,15 +248,11 @@
       <div class="layout reverse"><div class="stack left"><h1>好内容<br>值得被<span class="highlight">认真看见</span></h1><div class="info-list"><div class="info-item"><span class="icon-chip">01</span><p>简单：去掉不必要的信息</p></div><div class="info-item"><span class="icon-chip">02</span><p>清楚：让结构一眼可见</p></div><div class="info-item"><span class="icon-chip">03</span><p>有温度：让表达像人与人交谈</p></div></div></div><img class="mascot small-avatar" src="../purple-gold-presentation/classic-character.png" alt="圆形裁剪的卷卷姐头像"></div>
     </section>
 
-    <section class="slide page-line" data-layout="steps" data-step-series="video-workflow" data-step-index="1" data-caption="五步完成一条 HTML 视频。">
-      <div class="stack wide"><h2 class="title">五步流程</h2><div class="flow-overview"><div class="flow-node"><strong>写文案</strong><span>确定内容骨架</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>生成音频</strong><span>获得干净配音</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>导出字幕</strong><span>连接声音画面</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>生成 HTML</strong><span>逐句设计画面</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>渲染 MP4</strong><span>检查并输出</span></div></div></div>
+    <section class="slide workflow-intro" data-layout="steps" data-step-series="video-workflow" data-step-index="1" data-caption="五步完成一条 HTML 视频。第一步，先写清楚文案。">
+      <div class="stack wide"><div class="flow-overview compact"><div class="flow-node active"><div class="workflow-badge"><strong><b>1</b></strong></div><span>写文案</span></div><b class="flow-arrow">→</b><div class="flow-node"><div class="workflow-badge"><strong><b>2</b></strong></div><span>生成音频</span></div><b class="flow-arrow">→</b><div class="flow-node"><div class="workflow-badge"><strong><b>3</b></strong></div><span>导出字幕</span></div><b class="flow-arrow">→</b><div class="flow-node"><div class="workflow-badge"><strong><b>4</b></strong></div><span>生成 HTML</span></div><b class="flow-arrow">→</b><div class="flow-node"><div class="workflow-badge"><strong><b>5</b></strong></div><span>渲染 MP4</span></div></div><div class="flow-detail"><div class="flow-focus"><div><b>01</b><span>写文案</span></div></div><div class="flow-copy"><h3>文案是整条视频的骨架</h3><ul><li>每段只讲一个重点</li><li>使用适合朗读的口语短句</li><li>提前标记数字、图表和重点画面</li></ul></div></div></div>
     </section>
 
-    <section class="slide" data-layout="steps" data-step-series="video-workflow" data-step-index="2" data-caption="第一步，先写清楚文案。">
-      <div class="stack wide"><div class="flow-overview compact"><div class="flow-node active"><strong>1</strong><span>写文案</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>2</strong><span>生成音频</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>3</strong><span>导出字幕</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>4</strong><span>生成 HTML</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>5</strong><span>渲染 MP4</span></div></div><div class="flow-detail"><div class="flow-focus"><div><b>01</b><span>写文案</span></div></div><div class="flow-copy"><h3>文案是整条视频的骨架</h3><ul><li>每段只讲一个重点</li><li>使用适合朗读的口语短句</li><li>提前标记数字、图表和重点画面</li></ul></div></div></div>
-    </section>
-
-    <section class="slide" data-layout="steps" data-step-series="video-workflow" data-step-index="3" data-caption="第二步，生成干净的音频。">
+    <section class="slide" data-layout="steps" data-step-series="video-workflow" data-step-index="2" data-caption="第二步，生成干净的音频。">
       <div class="stack wide"><div class="flow-overview compact"><div class="flow-node"><strong>1</strong><span>写文案</span></div><b class="flow-arrow">→</b><div class="flow-node active"><strong>2</strong><span>生成音频</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>3</strong><span>导出字幕</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>4</strong><span>生成 HTML</span></div><b class="flow-arrow">→</b><div class="flow-node"><strong>5</strong><span>渲染 MP4</span></div></div><div class="flow-detail"><div class="flow-focus"><div><b>02</b><span>生成音频</span></div></div><div class="flow-copy"><h3>让声音决定画面的节奏</h3><ul><li>自己录音或使用 AI 配音</li><li>清理气口、停顿和明显杂音</li><li>确认语速后再进入字幕环节</li></ul></div></div></div>
     </section>
 
@@ -160,6 +262,33 @@
 
     <section class="slide page-line transition-slide" data-transition-series="turning-point" data-transition-index="2" data-caption="转变二，从先啃原理、手写代码，变成先做、边做边补。">
       <div class="transition-stage"><span class="transition-kicker">转变 2</span><div class="transition-copy"><div class="transition-side old"><small>从</small><strong>先啃原理、手写代码</strong></div><div class="transition-arrow" aria-hidden="true">→</div><div class="transition-side new"><small>变成</small><strong>先做、边做边补</strong></div></div></div>
+    </section>
+
+    <section class="slide transition-slide bridge-slide" data-transition-kind="question" data-caption="刚才我们看到了翻页太早的例子。画面究竟应该在哪一秒切换？">
+      <div class="lesson-bridge bridge-question">
+        <p>这句话还没讲完，画面就翻页了。</p>
+        <h2>究竟该在哪一秒<span class="highlight">翻页</span>？</h2>
+      </div>
+    </section>
+
+    <section class="slide transition-slide bridge-slide" data-transition-kind="practice" data-caption="带着刚才的判断，我们一起剪一段六秒的视频，试着把两句讲解和两幅画面对齐。">
+      <div class="lesson-bridge bridge-practice">
+        <svg class="bridge-film" viewBox="0 0 220 182" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
+          <rect x="20" y="68" width="182" height="96" rx="12" fill="var(--surface,var(--paper))"/>
+          <g class="bridge-clapper"><path d="M19 47 194 22l4 26L23 73Z" fill="var(--yellow)"/><path d="m52 43 19 22m24-28 19 22m24-28 19 22" stroke="var(--accent-ink,#211b0d)"/></g>
+          <path d="m95 90 36 22-36 22Z" fill="var(--yellow)"/>
+        </svg>
+        <div><p>打开剪辑工作台</p><h2>一起剪一段<br><span class="highlight">六秒的视频</span></h2></div>
+      </div>
+    </section>
+
+    <section class="slide transition-slide bridge-slide" data-transition-kind="recall" data-caption="现在回到开头的问题。找到下一句字幕的起点，也就找到了这一次的翻页点。">
+      <div class="lesson-bridge bridge-recall">
+        <p>回到开头的问题</p>
+        <blockquote>“究竟该在哪一秒翻页？”</blockquote>
+        <svg viewBox="0 0 110 66" fill="none" aria-hidden="true"><path pathLength="1" d="M28 5C95 1 99 48 44 49L26 48m15-12-16 12 15 13" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2>在<span>下一句字幕开始</span>时翻页</h2>
+      </div>
     </section>
 
     <section class="slide page-line" data-layout="image-feature" data-caption="当内容里有一张重要图片时，可以使用左文右图的布局。">
@@ -187,15 +316,42 @@
       </div></div>
     </section>
 
+    <section class="slide dialogue-slide" data-layout="dialogue" data-caption="先问一个具体的问题，再用两句简短的回答解释清楚。">
+      <div class="dialogue">
+        <h2>怎样讲清一个新概念？</h2>
+        <div class="dialogue-turn dialogue-turn--presenter">
+          <div class="dialogue-messages">
+            <b class="dialogue-name">卷卷姐</b>
+            <p class="dialogue-bubble">第一次听到这个词，你最想知道什么？</p>
+          </div>
+          <img class="dialogue-avatar" src="../purple-gold-presentation/classic-character.png" alt="卷卷姐">
+        </div>
+        <div class="dialogue-turn dialogue-replies">
+          <svg class="dialogue-avatar" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 60q2-17 21-17t23 17" fill="var(--compare-purple)" stroke="#292525"/>
+            <path d="M19 27q-1-15 13-16 14-1 15 15l-1 6q-2 12-14 12-12 0-13-12Z" fill="#ffe3b7" stroke="#292525"/>
+            <path d="M18 27q-4-12 6-17 6-6 15-2 13 1 10 19-7-1-12-10-6 9-19 10Z" fill="#393332" stroke="#292525"/>
+            <path d="M26 29v2m12-2v2m-10 5q4 4 8-1" stroke="#292525"/>
+          </svg>
+          <div class="dialogue-messages">
+            <b class="dialogue-name">同学</b>
+            <p class="dialogue-bubble">它能帮我解决什么问题？</p>
+            <p class="dialogue-bubble">能用一个例子演示一下吗？</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="slide yellow-page" data-caption="感谢观看。">
       <div class="closing-grid"><div class="stack left"><h1><span class="black-label">感谢观看</span></h1><p>欢迎在这些平台找到我</p><div class="socials"><div class="social" aria-label="Bilibili"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="bili" d="M13 8l6 7h10l6-7 3 3-4 4h3q7 0 7 7v15q0 7-7 7H11q-7 0-7-7V22q0-7 7-7h3l-4-4Zm-2 13q-2 0-2 2v13q0 3 3 3h24q3 0 3-3V23q0-2-2-2Zm6 7a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm14 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg></div><div class="social" aria-label="YouTube"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="youtube" d="M45 14q-1-6-7-7Q24 5 10 7q-6 1-7 7-2 10 0 20 1 6 7 7 14 2 28 0 6-1 7-7 2-10 0-20Z"/><path d="M20 16l13 8-13 8Z" fill="#fff"/></svg></div></div><p class="small">一起把复杂的事情讲得更简单、更清楚。</p></div><img class="mascot" src="../purple-gold-presentation/classic-character.png" alt="圆形裁剪的卷卷姐头像"></div>
     </section>
   </main>
 
-  <div class="slide-counter" aria-live="polite">01 / 17</div><nav class="nav-controls"><button type="button" data-dir="prev" aria-label="上一页">←</button><button type="button" data-dir="next" aria-label="下一页">→</button></nav><div class="progress" id="progress"></div>
+  <div class="slide-counter" aria-live="polite">01 / 21</div><nav class="nav-controls"><button type="button" data-dir="prev" aria-label="上一页">←</button><button type="button" data-dir="next" aria-label="下一页">→</button></nav><div class="progress" id="progress"></div>
   <script>
     (()=>{const slides=[...document.querySelectorAll('.slide')],counter=document.querySelector('.slide-counter'),progress=document.getElementById('progress');let index=0,touchStart=0;function show(next){index=Math.max(0,Math.min(slides.length-1,next));slides.forEach((s,i)=>s.classList.toggle('active',i===index));counter.textContent=`${String(index+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;progress.style.width=`${(index+1)/slides.length*100}%`}document.querySelector('[data-dir="prev"]').onclick=()=>show(index-1);document.querySelector('[data-dir="next"]').onclick=()=>show(index+1);document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(index+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(index-1)}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1)});document.addEventListener('touchstart',e=>touchStart=e.changedTouches[0].clientX,{passive:true});document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-touchStart;if(Math.abs(d)>55)show(index+(d<0?1:-1))},{passive:true});show(0)})();
   </script>
+
   <script src="../../assets/presentation-subtitles.js"></script>
 </body>
 </html>
