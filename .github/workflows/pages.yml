@@ -41,6 +41,9 @@ jobs:
           index.write_text(html.replace(link, f'href="{versioned.as_posix()}"'), encoding="utf-8")
           PY
 
+      - name: Bundle the UI library for slow connections
+        run: python scripts/prepare_component_lab.py .
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v5
         with:

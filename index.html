@@ -842,6 +842,7 @@
       font-size: 14px;
     }
     .md-state[hidden] { display: none; }
+    #ui-elements-status { display:flex; align-items:center; gap:12px; margin:18px 0; color:var(--muted); font-size:14px; }
     .md-spinner {
       width: 28px;
       height: 28px;
@@ -1097,6 +1098,10 @@
     .preview-modal__preview{min-width:0;min-height:0;display:grid;grid-template-rows:auto auto;align-content:start;gap:10px}.preview-modal__stage{min-width:0;min-height:0;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#e9e9ec}
     .preview-modal__viewport{position:relative;flex:none;overflow:hidden;background:#111;box-shadow:0 8px 28px rgba(15,23,42,.14)}
     .preview-modal__iframe{position:absolute;inset:0;width:1920px;height:1080px;border:0;display:block;background:#111;transform-origin:0 0}
+    .preview-modal__stage{position:relative}
+    .preview-feedback{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:16px;text-align:center;color:var(--muted);font-size:14px;background:var(--card)}
+    .preview-feedback[hidden]{display:none}
+    .preview-feedback button{font:inherit;color:var(--fg);border:1px solid var(--line);border-radius:6px;background:var(--card);padding:4px 12px;cursor:pointer}
 
     .preview-modal__controls{min-width:0;overflow:auto;padding:2px 14px 2px 0;border-right:1px solid var(--line);scrollbar-width:thin;scrollbar-color:#c7c7c7 transparent}
     .preview-template-meta{margin-bottom:14px;padding:2px 4px 0}.preview-template-meta strong{display:block;font-size:18px}
@@ -1661,7 +1666,11 @@
       <div id="template-grid" class="grid"></div>
     </section>
     <section id="ui-elements" aria-label="UI素材库" hidden>
-      <iframe id="ui-elements-frame" title="UI素材库" data-src="component-lab.html?embedded=1" style="display:block;width:100%;height:1600px;border:0" allow="clipboard-write"></iframe>
+      <div id="ui-elements-status" role="status" hidden>
+        <span id="ui-elements-message"></span>
+        <button id="ui-elements-retry" class="btn" type="button" hidden>重新加载素材库</button>
+      </div>
+      <iframe id="ui-elements-frame" title="UI素材库" data-src="component-lab.html?embedded=1&amp;v=embed-2" style="display:block;width:100%;height:1600px;border:0" allow="clipboard-write"></iframe>
     </section>
     <section id="tutorials" aria-label="系列视频教程" hidden>
       <div class="tutorial-blog-promo">
@@ -2287,7 +2296,7 @@
     const previewTitle = document.getElementById('preview-modal-title');
     const themePicker = document.getElementById('theme-picker');
     const customPalette = document.getElementById('custom-palette');
-    const previewIframe = document.getElementById('preview-iframe');
+    let previewIframe = document.getElementById('preview-iframe');
     const previewStage = document.getElementById('preview-stage');
     const previewViewport = document.getElementById('preview-viewport');
     const headingFont = document.getElementById('preview-heading-font');
@@ -2309,7 +2318,20 @@
     let currentVars = {};
     let currentThemeName = '';
     let initialThemeKey = '';
-    let previewNonce = 0;
+    let previewState = 'idle';
+    let slowPreviewTimer;
+    let previousVarNames = [];
+    const previewFeedback = document.createElement('div');
+    previewFeedback.className = 'preview-feedback';
+    previewFeedback.hidden = true;
+    const previewMessage = document.createElement('span');
+    previewMessage.setAttribute('role', 'status');
+    const previewRetry = document.createElement('button');
+    previewRetry.type = 'button';
+    previewRetry.textContent = '重新加载';
+    previewRetry.hidden = true;
+    previewFeedback.append(previewMessage, previewRetry);
+    previewStage.append(previewFeedback);
     let activePreviewPage = '';
     let activePreviewPageIndex = 0;
     const previewPageSelectors = {
@@ -2388,9 +2410,12 @@
       try {
         const doc = previewIframe.contentDocument;
         if (!doc) return;
-        Object.entries(derivedVars(currentVars)).forEach(([name, value]) => {
+        const vars = derivedVars(currentVars);
+        previousVarNames.filter(name => !(name in vars)).forEach(name => doc.documentElement.style.removeProperty(`--${name}`));
+        Object.entries(vars).forEach(([name, value]) => {
           doc.documentElement.style.setProperty(`--${name}`, value);
         });
+        previousVarNames = Object.keys(vars);
         let typography = doc.getElementById('hp-preview-typography');
         if (!typography) {
           typography = doc.createElement('style');
@@ -2418,19 +2443,20 @@
 
     function refreshPageJumpAvailability() {
       pageJumpButtons.forEach((button) => {
-        const count = previewPageTargets(button.dataset.previewPage).length;
+        const count = previewState === 'ready' ? previewPageTargets(button.dataset.previewPage).length : 0;
         const available = count > 0;
         button.disabled = !available;
         const selected = available && button.dataset.previewPage === activePreviewPage;
         button.classList.toggle('is-active', selected);
         button.setAttribute('aria-pressed', String(selected));
       });
-      const activeCount = activePreviewPage ? previewPageTargets(activePreviewPage).length : 0;
+      const activeCount = previewState === 'ready' && activePreviewPage ? previewPageTargets(activePreviewPage).length : 0;
       pageJumpPrevious.disabled = activeCount < 2;
       pageJumpNext.disabled = activeCount < 2;
     }
 
     function jumpPreviewTo(type, announce = true, requestedItemIndex = null) {
+      if (previewState !== 'ready') return false;
       const targets = previewPageTargets(type);
       const doc = previewIframe.contentDocument;
       if (!targets.length || !doc) {
@@ -2603,29 +2629,89 @@
       if (previewModal.parentElement === workbenchEditor) window.updateGenerationTemplate(editorSelection());
     }
 
+    function showPreviewMessage(message, retry = false) {
+      previewMessage.textContent = message;
+      previewRetry.hidden = !retry;
+      previewFeedback.hidden = !message;
+    }
+
+    function checkPreview(frame, loaded) {
+      if (frame !== previewIframe || previewState !== 'loading') return;
+      const doc = frame.contentDocument;
+      if (doc?.querySelector('.slide')) {
+        clearTimeout(slowPreviewTimer);
+        previewState = 'ready';
+        showPreviewMessage('');
+        injectVars();
+        refreshPageJumpAvailability();
+        if (activePreviewPage) jumpPreviewTo(activePreviewPage, false);
+      } else if (loaded) {
+        clearTimeout(slowPreviewTimer);
+        previewState = 'error';
+        if (!doc && location.protocol === 'file:') {
+          showPreviewMessage('');
+          pageJumpStatus.textContent = '本地文件模式下无法定位页面';
+        } else {
+          showPreviewMessage('模板预览加载失败，请检查网络或模板文件。', true);
+        }
+      }
+    }
+
+    function startPreview(url) {
+      clearTimeout(slowPreviewTimer);
+      previewState = 'loading';
+      previousVarNames = [];
+      pageJumpStatus.textContent = '';
+      refreshPageJumpAvailability();
+      showPreviewMessage('正在加载模板…');
+      const frame = previewIframe.cloneNode(false);
+      frame.hidden = false;
+      frame.addEventListener('load', () => checkPreview(frame, true));
+      frame.src = url;
+      const previousFrame = previewIframe;
+      previewIframe = frame;
+      previousFrame.replaceWith(frame);
+      fitPreview();
+      slowPreviewTimer = setTimeout(() => {
+        if (previewState === 'loading') showPreviewMessage('模板加载较慢，可以继续等待或重新加载。', true);
+      }, 10000);
+    }
+
+    previewRetry.addEventListener('click', () => startPreview(previewIframe.src));
+    window.addEventListener('message', event => {
+      if (event.source === previewIframe.contentWindow && event.origin === location.origin && event.data?.type === 'hp-slides-ready') {
+        checkPreview(previewIframe, false);
+      }
+    });
+
     function loadPreview(url, theme, themeName, vars, save = true) {
       if (theme !== 'custom') currentThemeKey = theme;
-      const separator = url.includes('?') ? '&' : '?';
-      previewNonce += 1;
       currentVars = { ...(vars || {}) };
       if (headingFont.value !== 'template') currentVars['font-heading'] = fontStacks[headingFont.value];
       if (bodyFont.value !== 'template') currentVars['font-body'] = fontStacks[bodyFont.value];
       if (headingSize.value !== '1') currentVars['font-heading-scale'] = headingSize.value;
       if (bodySize.value !== '1') currentVars['font-body-scale'] = bodySize.value;
       currentThemeName = themeName || '默认配色';
-      const encodedVars = encodeURIComponent(JSON.stringify(derivedVars(currentVars)));
-      previewIframe.src = `${url}${separator}theme=${encodeURIComponent(theme || 'default')}&palette=${previewNonce}&vars=${encodedVars}`;
-      previewIframe.hidden = false;
-      fitPreview();
-      window.setTimeout(injectVars, 80);
+      const source = new URL(url, document.baseURI);
+      source.searchParams.set('theme', currentThemeKey || 'default');
+      if (location.protocol === 'file:') source.searchParams.set('vars', JSON.stringify(derivedVars(currentVars)));
+      if (previewIframe.src !== source.href || previewState === 'idle' || previewState === 'error') {
+        startPreview(source.href);
+      } else if (previewState === 'ready') {
+        injectVars();
+        refreshPageJumpAvailability();
+        fitPreview();
+      }
       previewTitle.textContent = themeName ? `${currentTemplateName} · ${themeName}` : currentTemplateName;
       if (save) syncWorkbenchSelection();
     }
 
     function closePalettePreview() {
+      clearTimeout(slowPreviewTimer);
+      previewState = 'idle';
       previewModal.hidden = true;
       previewIframe.hidden = true;
-      previewIframe.src = '';
+      previewIframe.removeAttribute('src');
       currentVars = {};
       document.querySelectorAll('.template-card.is-designing').forEach((card) => card.classList.remove('is-designing'));
     }
@@ -2662,7 +2748,7 @@
       pageJumpPrevious.disabled = true;
       pageJumpNext.disabled = true;
       pageJumpButtons.forEach((button) => {
-        button.disabled = false;
+        button.disabled = true;
         button.classList.remove('is-active');
         button.setAttribute('aria-pressed', 'false');
       });
@@ -2674,11 +2760,14 @@
       bodySize.value = vars['font-body-scale'] || '1';
 
       document.querySelectorAll('.template-card.is-designing').forEach(card => card.classList.remove('is-designing'));
+      // Moving a connected iframe discards its document. Load it again at the new location.
+      const parent = inWorkbench ? workbenchEditor : grid.parentElement;
+      if (previewModal.parentElement !== parent) previewState = 'idle';
       if (inWorkbench) {
         if (previewModal.parentElement !== workbenchEditor) workbenchEditor.append(previewModal);
       } else {
         grid.querySelector(`.template-card[data-card-slug="${slug}"]`)?.classList.add('is-designing');
-        grid.insertAdjacentElement('afterend', previewModal);
+        if (grid.nextElementSibling !== previewModal) grid.insertAdjacentElement('afterend', previewModal);
       }
       previewModal.hidden = false;
       const expanded = !inWorkbench || workbenchExpanded;
@@ -2728,14 +2817,6 @@
       loadPreview(currentTemplateUrl, selected.key, saved?.paletteName || selected.name, paletteVars, false);
       if (scroll) window.requestAnimationFrame(() => previewModal.scrollIntoView({ behavior:'smooth', block:'start' }));
     }
-
-    previewIframe.addEventListener('load', () => {
-      injectVars();
-      window.setTimeout(() => {
-        refreshPageJumpAvailability();
-        if (activePreviewPage) jumpPreviewTo(activePreviewPage, false);
-      }, 100);
-    });
 
     pageJumpButtons.forEach((button) => {
       button.addEventListener('click', () => jumpPreviewTo(button.dataset.previewPage));
@@ -3165,7 +3246,7 @@
   <link rel="stylesheet" href="assets/tutorials.css">
   <script src="assets/tutorials.js"></script>
   <script src="assets/hyperframes.js"></script>
-  <script src="assets/navigation.js?v=default-html-demo"></script>
+  <script src="assets/navigation.js?v=embed-2"></script>
 </body>
 </html>
 

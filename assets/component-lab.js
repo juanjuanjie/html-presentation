@@ -143,4 +143,19 @@
  $('detail').addEventListener('close',()=>{$('detail-preview').replaceChildren();detailTicket++});
  for(const dialog of document.querySelectorAll('dialog')){dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}})}
  render();
+ if (window.parent !== window && document.documentElement.classList.contains('embedded')) {
+  const parentOrigin = location.protocol === 'file:' ? '*' : location.origin;
+  window.addEventListener('message', event => {
+   if (event.source !== window.parent || (parentOrigin !== '*' && event.origin !== parentOrigin) || event.data?.type !== 'ui-elements-viewport') return;
+   const {top, bottom} = event.data;
+   if (!Number.isFinite(top) || !Number.isFinite(bottom) || bottom <= top) return;
+   const style = document.documentElement.style;
+   style.setProperty('--library-dialog-center', (top + bottom) / 2 + 'px');
+   style.setProperty('--library-dialog-height', Math.max(1, bottom - top - 24) + 'px');
+   style.setProperty('--library-toast-bottom', bottom - 12 + 'px');
+  });
+  const main = document.querySelector('main');
+  new ResizeObserver(() => window.parent.postMessage({type:'ui-elements-height',height:main.offsetHeight+24}, parentOrigin)).observe(main);
+  window.parent.postMessage({type:'ui-elements-ready',url:location.href}, parentOrigin);
+ }
 })();

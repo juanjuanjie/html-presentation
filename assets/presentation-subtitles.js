@@ -70,4 +70,7 @@
   }
   window.subtitleController = { setVisible: setSubtitles, isVisible: () => visible };
   setSubtitles(visible);
+  if (window.frameElement?.id === 'preview-iframe') {
+    window.parent.postMessage({ type: 'hp-slides-ready' }, location.origin === 'null' ? '*' : location.origin);
+  }
 })();

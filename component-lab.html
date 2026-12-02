@@ -4,6 +4,8 @@
 /* Match the template gallery's Doodle search and segmented controls. */
 dialog::backdrop{background:transparent}
 .embedded header{display:none}
+.embedded dialog[open]{top:var(--library-dialog-center,50%);bottom:auto;margin:0 auto;transform:translateY(-50%);max-height:min(85vh,var(--library-dialog-height,85vh))}
+.embedded .toast{top:var(--library-toast-bottom,calc(100% - 24px));bottom:auto;transform:translate(-50%,-100%)}
 .library-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 10px;align-items:center;margin:18px 0}
 input.library-search{grid-column:1/-1;width:100%;height:44px;min-width:0;padding:0 13px 0 42px;border:2px solid #24231f;border-radius:12px;background:#fffefa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2324231f' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat 13px center;background-size:19px 19px;color:#24231f;font-size:14px;outline:none}
 input.library-search:focus{border-color:#24231f;box-shadow:0 0 0 4px rgba(255,228,119,.55)}
@@ -29,6 +31,5 @@ input.library-search:focus{border-color:#24231f;box-shadow:0 0 0 4px rgba(255,22
 <dialog id="detail" aria-labelledby="detail-title"><div class="dialog-head"><h2 id="detail-title"></h2><button data-close aria-label="关闭详情">×</button></div><div id="detail-preview"></div><p id="detail-origin"></p><p id="detail-class"></p><div class="actions"><button id="detail-copy" class="accent">复制代码</button><button id="detail-prompt">复制提示词</button></div><label for="detail-code">元素代码</label><textarea id="detail-code" readonly spellcheck="false"></textarea></dialog>
 <dialog id="manual" aria-labelledby="manual-title"><div class="dialog-head"><h2 id="manual-title">手动复制</h2><button data-close aria-label="关闭">×</button></div><p>浏览器未允许自动复制，请按 Ctrl+C 复制以下内容。</p><textarea id="manual-text" readonly></textarea></dialog>
 <div id="status" class="toast" role="status" hidden></div>
-<script src="assets/logo-library.js"></script><script src="assets/motion-library.js"></script><script src="assets/component-lab.js"></script>
-<script>if(window.parent!==window&&document.documentElement.classList.contains('embedded'))new ResizeObserver(()=>parent.postMessage({type:'ui-elements-height',height:document.querySelector('main').offsetHeight+24},location.origin==='null'?'*':location.origin)).observe(document.querySelector('main'));</script>
+<script src="assets/logo-library.js"></script><script src="assets/motion-library.js"></script><script src="assets/component-lab.js?v=embed-2"></script>
 </body></html>

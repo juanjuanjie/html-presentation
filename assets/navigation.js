@@ -10,6 +10,56 @@
     readme: ['README', '了解 HTML Presentation 的使用方式、模板结构与项目说明。']
   };
   let current;
+  const libraryFrame = document.getElementById('ui-elements-frame');
+  const libraryStatus = document.getElementById('ui-elements-status');
+  const libraryRetry = document.getElementById('ui-elements-retry');
+  const libraryOrigin = location.protocol === 'file:' ? '*' : location.origin;
+  let libraryState = 'idle';
+  let libraryAttempts = 0;
+  let libraryTimeout;
+  let viewportUpdate = 0;
+
+  function updateLibraryViewport() {
+    if (viewportUpdate || current !== 'ui-elements' || libraryState !== 'ready') return;
+    viewportUpdate = requestAnimationFrame(() => {
+      viewportUpdate = 0;
+      const rect = libraryFrame.getBoundingClientRect();
+      const header = document.querySelector('.site-header').getBoundingClientRect();
+      const top = Math.max(0, header.bottom - rect.top);
+      const bottom = Math.min(rect.height, window.innerHeight - rect.top);
+      if (bottom > top) libraryFrame.contentWindow.postMessage({type:'ui-elements-viewport', top, bottom}, libraryOrigin);
+    });
+  }
+
+  function setLibraryState(state) {
+    clearTimeout(libraryTimeout);
+    libraryState = state;
+    libraryFrame.hidden = state !== 'ready';
+    libraryStatus.hidden = state === 'ready' || state === 'idle';
+    libraryRetry.hidden = state !== 'error' && state !== 'slow';
+    const messages = { loading:'正在加载素材库…', slow:'素材库加载较慢，可以继续等待或重试。', error:'素材库未能加载。' };
+    document.getElementById('ui-elements-message').textContent = messages[state] || '';
+    if (state === 'ready') updateLibraryViewport();
+  }
+
+  function loadLibrary() {
+    const url = new URL(libraryFrame.dataset.src, document.baseURI);
+    if (libraryAttempts++) url.searchParams.set('retry', Date.now());
+    setLibraryState('loading');
+    libraryFrame.src = url.href;
+    libraryTimeout = setTimeout(() => setLibraryState('slow'), 20000);
+  }
+
+  libraryRetry.addEventListener('click', loadLibrary);
+  libraryFrame.addEventListener('load', () => {
+    if (libraryState === 'idle' || libraryState === 'ready') return;
+    // file: frames can be opaque. They report readiness through postMessage.
+    const doc = libraryFrame.contentDocument;
+    if (!doc || doc.URL !== libraryFrame.src) return;
+    setLibraryState(doc.querySelector('.asset-card') ? 'ready' : 'error');
+  });
+  window.addEventListener('scroll', updateLibraryViewport, {passive:true});
+  window.addEventListener('resize', updateLibraryViewport);
   const renderPanel = document.getElementById('hyperframes');
   function showRenderPanel() {
     const headerHeight = document.querySelector('.site-header').offsetHeight;
@@ -49,8 +99,10 @@
       window.loadReadmePage();
     }
     if (next === 'ui-elements') {
-      const frame = document.getElementById('ui-elements-frame');
-      if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
+      if (libraryState === 'idle' || libraryState === 'error') loadLibrary();
+    } else if (current === 'ui-elements' && libraryState !== 'ready') {
+      setLibraryState('idle');
+      libraryFrame.removeAttribute('src');
     }
     if (next === 'hyperframes') {
       showRenderPanel();
@@ -58,6 +110,7 @@
       window.scrollTo(0, 0);
     }
     current = next;
+    if (next === 'ui-elements') updateLibraryViewport();
   }
   window.addEventListener('hashchange', navigate);
   document.querySelector('.flow-action[href="#hyperframes"]').addEventListener('click', event => {
@@ -67,10 +120,14 @@
     }
   });
   window.addEventListener('message', event => {
-    const frame = document.getElementById('ui-elements-frame');
-    if (event.source !== frame.contentWindow || event.data?.type !== 'ui-elements-height') return;
-    const height = Number(event.data.height);
-    if (Number.isFinite(height) && height > 0) frame.style.height = Math.ceil(height) + 'px';
+    if (event.source !== libraryFrame.contentWindow || (libraryOrigin !== '*' && event.origin !== libraryOrigin)) return;
+    if (event.data?.type === 'ui-elements-ready' && event.data.url === libraryFrame.src) {
+      setLibraryState('ready');
+    } else if (event.data?.type === 'ui-elements-height') {
+      const height = Number(event.data.height);
+      if (Number.isFinite(height) && height > 0) libraryFrame.style.height = Math.ceil(height) + 'px';
+      updateLibraryViewport();
+    }
   });
   navigate();
 })();
