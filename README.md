@@ -8,7 +8,7 @@
   <a href="https://www.bilibili.com/video/BV1g5j46iE5C">为什么用 HTML 替代 PPT</a>
 </p>
 
-点击「从稿件开始」准备 AI 提示词。「HyperFrames 本地视频渲染」提供安装指引，在自己的电脑上运行工作台后即可选择演示 HTML、SRT 和可选配音，导出 MP4。
+点击「从稿件开始」准备 AI 提示词。「HyperFrames 本地视频渲染」里可以预览 42 秒的示例成片，下载对应的 HTML、SRT 和配音，也可以在本地工作台用这三份素材生成 MP4。
 
 - **演讲 HTML**：从逐字稿提炼观点，按内容组织页面，适合课程、分享和手动演示。
 - **导演 HTML**：严格按照导演稿一镜一页生成，保留逐镜口播、画面与动效要求。
@@ -81,11 +81,11 @@
 
 **使用 Windows 安装包**
 
-1. 在 Windows 10/11（64 位，已装 Edge 或 Chrome）打开[网站的本地渲染入口](https://juanjuanjie.github.io/html-presentation/#hyperframes)，下载约 78 MiB 的 Windows 离线安装包。克隆仓库也可以直接运行 `downloads/HTML-Studio-Setup.exe`。
-2. 双击安装包，解压完成后会打开本机渲染页。包内已包含 Python、Playwright 和 FFmpeg，首次启动即可离线渲染素材已内嵌的 HTML。使用期间保留启动窗口。
-3. 选择 HTML 和 SRT，按需添加音频，点击「开始渲染」，在关闭窗口前下载 MP4。以后从 Windows 开始菜单打开「HTML Studio 本地渲染」。
+1. 在 Windows 10/11（64 位，已装 Edge 或 Chrome）解压项目 ZIP，双击 `downloads/HTML-Studio-Setup.exe`。也可以从[网站的本地渲染入口](https://juanjuanjie.github.io/html-presentation/#hyperframes)单独下载安装包。
+2. 浏览器会打开本机的「HTML 创作工作台」，默认选中「HTML 演示」。可从稿件开始创作，进入模板库、UI 素材库，或打开视频教程。观看在线视频需要联网。
+3. 点击首页的「HyperFrames 本地视频渲染」。演示 HTML、SRT 和配音三个文件栏默认填好示例，点击各栏即可替换，移除配音可生成静音视频。点击「开始渲染」时，如果仍有示例文件，可以返回上传自己的素材，或确认使用当前文件生成 MP4。使用期间保留启动窗口，下载成片后即可关闭。下次可从 Windows 开始菜单打开「HTML 创作工作台」。
 
-离线包随静态站点发布。维护者修改渲染器代码或表单后，在装有 uv 的 Windows x64 环境运行 `python local-render/build.py` 重新打包。构建时由 uv 准备 Python 和依赖。
+离线包随静态站点发布。维护者更新工作台页面、模板、素材或渲染器后，在装有 uv 的 Windows x64 环境运行 `python local-render/build.py` 重新打包。构建时由 uv 准备 Python 和依赖。
 
 如果已有完整剪辑工作台源码环境，在其根目录运行 `双击启动.bat`，即可直接打开[本地 Studio 渲染页](http://127.0.0.1:9966/html-presentation/#hyperframes)。素材提交到本机服务，视频由本机计算生成。
 

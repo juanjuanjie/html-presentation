@@ -218,6 +218,37 @@
     .dual-visual-hint{align-self:center;color:var(--muted);font-size:clamp(16px,1.08vw,21px)}
     @media(max-width:900px){.image-feature-layout{grid-template-columns:1fr}.image-feature-figure{display:none}.dual-visual-grid{grid-template-columns:1fr}.dual-visual-card{grid-template-columns:100px 1fr;min-height:230px;padding:20px}.dual-visual-media{min-height:180px}}
   </style>
+
+  <style id="thinking-choice-layout">
+    .slide.thinking-choice{padding:0}
+    .tc-scene{position:relative;width:min(100vw,177.77778vh);aspect-ratio:16/9;container-type:inline-size;color:var(--ink)}
+    .tc-heading{position:absolute;inset:5% 4% auto;display:flex;align-items:center;justify-content:center;gap:1.4cqw}
+    .tc-heading img{width:6cqw;height:4cqw;object-fit:contain}
+    .tc-heading h2{font-size:4.9cqw;line-height:1.12;text-wrap:balance}
+    .tc-presenter,.tc-option{position:absolute;inset:0}
+    .tc-person{position:absolute;left:32.4%;top:17%;width:35.6%;height:67%;object-fit:fill;mask-image:linear-gradient(#000 90%,transparent);filter:drop-shadow(2px 0 var(--line)) drop-shadow(-2px 0 var(--line))}
+    .tc-question{position:absolute;left:62%;top:18%;font:bold 9.5cqw/1 Arial,sans-serif;transform:rotate(8deg);color:var(--yellow-deep);-webkit-text-stroke:1.5px var(--line)}
+    .tc-name,.tc-picture,.tc-note{position:absolute;left:var(--axis);transform:translateX(-50%);width:31%;text-align:center;margin:0}
+    .tc-left{--axis:19%;--delay:1.4s}
+    .tc-right{--axis:81%;--delay:2.2s}
+    .tc-name{top:22%;font-size:5.6cqw;font-weight:700;line-height:1.12}
+    .tc-picture{top:35%;height:30%;width:28%;object-fit:contain}
+    .tc-picture.tc-screen{background:var(--surface,var(--paper));border:.22cqw solid var(--line);border-radius:1.2cqw;padding:.25cqw}
+    .tc-note{top:72%;font-size:2.35cqw;line-height:1.22;font-weight:700}
+    .tc-left .tc-note{left:17%}
+    .tc-right .tc-note{left:86%;width:26%}
+    .tc-arrow{position:absolute;top:67%;height:11%;width:9%;overflow:visible;fill:none;stroke:var(--yellow-deep);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px var(--line))}
+    .tc-left .tc-arrow{right:65.6%}
+    .tc-right .tc-arrow{left:69.5%}
+    .tc-presenter{--delay:0s}
+    .tc-heading{--delay:.65s}
+    .thinking-choice.active :is(.tc-presenter,.tc-heading,.tc-option){animation:tc-appear .46s ease-out var(--delay) both}
+    .thinking-choice.active .tc-arrow path{stroke-dasharray:1;animation:tc-draw .82s ease-out var(--delay) both}
+    @keyframes tc-appear{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+    @keyframes tc-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+    @media(max-height:620px) and (orientation:landscape){.tc-scene{transform:translateY(-3.5vh) scale(.9)}}
+    @media(prefers-reduced-motion:reduce){.thinking-choice.active :is(.tc-presenter,.tc-heading,.tc-option,.tc-arrow path){animation:none}}
+  </style>
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -371,6 +402,32 @@
       </div>
     </section>
 
+
+    <section class="slide thinking-choice" data-layout="thinking-choice" aria-label="思考二选一" data-caption="用 UI 还是 Agent？这两种方法，你会怎么选？">
+      <div class="tc-scene">
+        <div class="tc-presenter">
+          <img class="tc-person" src="../../assets/juanjuanjie/juanjuanjie-thinking.svg.png" alt="卷卷姐托腮思考">
+          <span class="tc-question" aria-hidden="true">?</span>
+        </div>
+        <div class="tc-heading">
+          <img src="../../assets/logos/hyperframes-mark.svg" alt="HyperFrames">
+          <h2>用 UI 还是 Agent？</h2>
+        </div>
+        <div class="tc-option tc-left">
+          <h3 class="tc-name">UI</h3>
+          <img class="tc-picture tc-screen" src="../../assets/previews/hyperframes-workbench.png" alt="本地视频渲染工作台">
+          <svg class="tc-arrow" viewBox="0 0 140 96" aria-hidden="true"><path pathLength="1" d="M135 88Q60 94 15 12l-1 26m1-26 26 8"/></svg>
+          <p class="tc-note">合成不耗 Token</p>
+        </div>
+        <div class="tc-option tc-right">
+          <h3 class="tc-name">Agent</h3>
+          <img class="tc-picture" src="../../assets/logos/hyperframes-framey.svg" alt="HyperFrames 吉祥物 Framey">
+          <svg class="tc-arrow" viewBox="0 0 140 96" aria-hidden="true"><path pathLength="1" d="M6 88Q68 84 99 12L75 23m24-11 5 27"/></svg>
+          <p class="tc-note">规划消耗 Token</p>
+        </div>
+      </div>
+    </section>
+
     <section class="slide chapter-slide" data-layout="chapter" data-caption="第一章，先学会看。挑一个公认的好产品，看透它。">
       <div class="chapter-layout"><div class="chapter-heading">
         <div class="chapter-number" aria-label="第一章">01</div>
@@ -409,7 +466,7 @@
     </section>
   </main>
 
-  <div class="slide-counter" aria-live="polite">01 / 21</div><nav class="nav-controls"><button type="button" data-dir="prev" aria-label="上一页">←</button><button type="button" data-dir="next" aria-label="下一页">→</button></nav><div class="progress" id="progress"></div>
+  <div class="slide-counter" aria-live="polite">01 / 22</div><nav class="nav-controls"><button type="button" data-dir="prev" aria-label="上一页">←</button><button type="button" data-dir="next" aria-label="下一页">→</button></nav><div class="progress" id="progress"></div>
   <script>
     (()=>{const slides=[...document.querySelectorAll('.slide')],counter=document.querySelector('.slide-counter'),progress=document.getElementById('progress');let index=0,touchStart=0;function show(next){index=Math.max(0,Math.min(slides.length-1,next));slides.forEach((s,i)=>s.classList.toggle('active',i===index));counter.textContent=`${String(index+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;progress.style.width=`${(index+1)/slides.length*100}%`}document.querySelector('[data-dir="prev"]').onclick=()=>show(index-1);document.querySelector('[data-dir="next"]').onclick=()=>show(index+1);document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(index+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(index-1)}if(e.key==='Home')show(0);if(e.key==='End')show(slides.length-1)});document.addEventListener('touchstart',e=>touchStart=e.changedTouches[0].clientX,{passive:true});document.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-touchStart;if(Math.abs(d)>55)show(index+(d<0?1:-1))},{passive:true});show(0)})();
   </script>

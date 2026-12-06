@@ -118,6 +118,13 @@
   el('name').addEventListener('input',invalidate);
   ['occasion','page-count','goal'].forEach(id=>el(id).addEventListener('input',invalidate));
   el('template').addEventListener('input',()=>{editedTemplate=null;invalidate();syncTemplatePicker();});
+  if (document.documentElement.hasAttribute('data-project-editor')) {
+    window.useProjectManuscript = (text, type) => {
+      document.querySelector('[name="generation-mode"][value="'+(type==='director'?'director':'presentation')+'"]').checked=true;
+      el('source').value=text;
+      update();
+    };
+  }
   el('file').addEventListener('change',async()=>{
     const file=el('file').files[0];
     if(!file)return;
@@ -299,4 +306,7 @@
     const a=document.createElement('a');a.href=url;a.download=(mode()==='director'?'导演HTML':'演讲HTML')+'-Agent提示词.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   update();
+  if (window.useProjectManuscript && window.frameElement) {
+    window.frameElement.dispatchEvent(new Event('studio-ready'));
+  }
 })();

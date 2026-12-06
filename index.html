@@ -11,7 +11,13 @@
   <script>
     if (new URLSearchParams(location.search).get('workbench') === 'light') {
       document.documentElement.dataset.workbench = 'light';
+      if (new URLSearchParams(location.search).get('view') === 'project-editor') document.documentElement.dataset.projectEditor = '';
       document.documentElement.dataset.uiStyle = 'doodle';
+      try {
+        if (window.parent !== window && window.parent.document.documentElement.dataset.workbenchStyle === 'professional') {
+          document.documentElement.dataset.uiStyle = 'current';
+        }
+      } catch (_) {}
       document.documentElement.dataset.appearance = 'light';
     } else try {
       const defaultThemeVersion = 'doodle-cream-default-v1';
@@ -83,6 +89,15 @@
     @media(max-width:520px) { #render-form fieldset { padding:12px; } }
     #render-form label { display:grid; gap:6px; }
     #render-form .render-option { display:flex; align-items:center; gap:8px; }
+    #render-clear-audio { justify-self:start; }
+    #render-example-dialog { box-sizing:border-box; width:min(420px,92vw); padding:24px; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:14px; }
+    #render-example-dialog::backdrop { background:rgb(20 18 16 / 45%); }
+    #render-example-dialog h2 { margin:0; }
+    #render-example-dialog .render-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+    #render-example-preview { margin:12px 0; }
+    #render-example-preview summary { cursor:pointer; width:fit-content; }
+    #render-example-preview video { display:block; width:min(100%,640px); aspect-ratio:16/9; margin:10px 0; background:#000; border-radius:8px; }
+    #render-example-preview a { text-decoration:underline; margin-right:1em; }
     #render-form input:not([type=checkbox]) { max-width:100%; padding:8px; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:6px; }
     #render-log { max-height:18rem; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
     html { scroll-behavior: smooth; }
@@ -1439,6 +1454,10 @@
       .lab-grid { grid-template-columns: minmax(0,1fr); }
     }
   </style>
+  <style>
+    [data-project-editor] :is(.site-header,.hero,#production-flow,body > footer){display:none}
+    [data-project-editor] main.wrap{padding-top:16px}
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -1497,32 +1516,46 @@
       </div>
     </section>
     <section id="hyperframes" aria-label="HyperFrames 本地视频渲染" tabindex="-1" hidden>
+      <details id="render-example-preview">
+        <summary>预览示例成片 · 用 HyperFrames 把 HTML 做成视频（42 秒）</summary>
+        <video controls playsinline preload="none" aria-label="HyperFrames 示例成片" src="assets/examples/hyperframes/preview.mp4"></video>
+        <p>下载示例素材　<a href="assets/examples/hyperframes/presentation.html" download>演示 HTML</a><a href="assets/examples/hyperframes/narration.wav" download>配音 WAV</a><a href="assets/examples/hyperframes/subtitles.srt" download>字幕 SRT</a></p>
+      </details>
       <div id="render-local">
-        <h2>安装本地渲染器</h2>
+        <h2>安装 HTML 创作工作台</h2>
         <p>适用于 Windows 10/11（64 位），使用 Edge 或 Chrome。</p>
-        <a class="btn primary" href="downloads/HTML-Studio-Setup.exe?v=offline-1" download>下载 Windows 离线安装包（约 78 MiB）</a>
+        <a class="btn primary" href="downloads/HTML-Studio-Setup.exe?v=studio-4" download>下载 Windows 离线安装包</a>
         <ol>
-          <li>双击 HTML-Studio-Setup.exe，解压完成后会自动打开本地渲染页。Python、渲染组件和 FFmpeg 已随包提供，首次打开也可离线使用。</li>
-          <li>选择 HTML、SRT 和可选配音，点击「开始渲染」。下载 MP4 后即可关闭启动窗口。</li>
-          <li>下次在 Windows 开始菜单搜索「HTML Studio 本地渲染」即可打开。</li>
+          <li>双击 HTML-Studio-Setup.exe，浏览器会打开完整的「HTML 创作工作台」。Python、渲染组件和 FFmpeg 已随包提供。</li>
+          <li>打开「HyperFrames 本地视频渲染」。三个文件栏已填入示例素材，可以逐项替换；也可以点「开始渲染」，确认使用示例后生成 MP4。</li>
+          <li>下次可从 Windows 开始菜单打开「HTML 创作工作台」。</li>
         </ol>
         <a href="http://127.0.0.1:9966/html-presentation/#hyperframes">已启动原版剪辑工作台？打开渲染页</a>
       </div>
       <form id="render-form" hidden>
         <fieldset id="render-fields" disabled>
-          <legend>渲染素材</legend>
+          <legend>自定义素材与设置</legend>
           <label>演示 HTML<input type="file" name="html" accept=".html,.htm" required></label>
           <label>SRT 字幕<input type="file" name="srt" accept=".srt" required></label>
           <label>配音（可选，留空生成静音视频）<input type="file" name="audio" accept="audio/*"></label>
+          <button class="btn" type="button" id="render-clear-audio" hidden>移除配音</button>
           <label>起始页<input type="number" name="start_page" value="1" min="1" required></label>
           <label>指定页码范围（可选，优先于起始页）<input name="page_ranges" placeholder="例如 3, 5-10"></label>
           <small>按 HTML 原页码选择。所选片段的 SRT 和音频时间轴应从零开始。</small>
           <label class="render-option"><input type="checkbox" name="skip_cover" value="1">跳过封面</label>
           <label class="render-option"><input type="checkbox" name="show_html_subtitles" value="1">显示 HTML 内嵌字幕</label>
-          <label class="render-option"><input type="checkbox" name="show_subtitles" value="1">将 SRT 字幕烧录进视频</label>
+          <label class="render-option"><input type="checkbox" name="show_subtitles" value="1" checked>将 SRT 字幕烧录进视频</label>
           <button class="btn primary" type="submit">开始渲染</button>
         </fieldset>
       </form>
+      <dialog id="render-example-dialog" aria-labelledby="render-example-heading" aria-describedby="render-example-message">
+        <h2 id="render-example-heading">还有示例文件</h2>
+        <p id="render-example-message"></p>
+        <div class="render-actions">
+          <button class="btn" type="button" id="render-use-example">继续渲染</button>
+          <button class="btn primary" type="button" id="render-replace-example" autofocus>返回上传</button>
+        </div>
+      </dialog>
       <p id="render-status" role="status"></p>
       <pre id="render-log" hidden></pre>
       <a id="render-download" class="btn" download="rendered-video.mp4" hidden>下载 MP4</a>
@@ -1947,7 +1980,7 @@
     render();
   </script>
   <script src="assets/logo-library.js"></script>
-  <script src="assets/generator.js?v=workbench-editor"></script>
+  <script src="assets/generator.js?v=project-manuscript"></script>
 
   <!-- marked.js for markdown parsing; highlight.js for code highlighting -->
   <!-- We load them with a small fallback loader so that a single CDN failure doesn't break the reader. -->
@@ -2285,7 +2318,7 @@
             </div>
           </details>
         </aside>
-        <div class="preview-modal__preview"><div class="page-jump" role="group" aria-label="常用页面快速定位"><span class="page-jump__label">常用页面</span><div class="page-jump__buttons"><button type="button" class="page-jump__button" data-preview-page="chapter" aria-pressed="false">章节</button><button type="button" class="page-jump__button" data-preview-page="transition" aria-pressed="false">转场</button><button type="button" class="page-jump__button" data-preview-page="comparison" aria-pressed="false">对比</button><button type="button" class="page-jump__button" data-preview-page="dialogue" aria-pressed="false">对话</button><button type="button" class="page-jump__button" data-preview-page="image" aria-pressed="false">图文</button><button type="button" class="page-jump__button" data-preview-page="steps" aria-pressed="false">步骤</button></div><div class="page-jump__pager"><button type="button" class="page-jump__nav" id="page-jump-prev" aria-label="上一张同类页面" disabled>←</button><span id="page-jump-status" class="page-jump__status" role="status"></span><button type="button" class="page-jump__nav" id="page-jump-next" aria-label="下一张同类页面" disabled>→</button></div></div><div id="preview-stage" class="preview-modal__stage"><div id="preview-viewport" class="preview-modal__viewport"><iframe id="preview-iframe" class="preview-modal__iframe" hidden title="模板预览"></iframe></div></div></div>
+        <div class="preview-modal__preview"><div class="page-jump" role="group" aria-label="常用页面快速定位"><span class="page-jump__label">常用页面</span><div class="page-jump__buttons"><button type="button" class="page-jump__button" data-preview-page="chapter" aria-pressed="false">章节</button><button type="button" class="page-jump__button" data-preview-page="transition" aria-pressed="false">转场</button><button type="button" class="page-jump__button" data-preview-page="comparison" aria-pressed="false">对比</button><button type="button" class="page-jump__button" data-preview-page="dialogue" aria-pressed="false">对话</button><button type="button" class="page-jump__button" data-preview-page="thinking-choice" aria-pressed="false">思考二选一</button><button type="button" class="page-jump__button" data-preview-page="image" aria-pressed="false">图文</button><button type="button" class="page-jump__button" data-preview-page="steps" aria-pressed="false">步骤</button></div><div class="page-jump__pager"><button type="button" class="page-jump__nav" id="page-jump-prev" aria-label="上一张同类页面" disabled>←</button><span id="page-jump-status" class="page-jump__status" role="status"></span><button type="button" class="page-jump__nav" id="page-jump-next" aria-label="下一张同类页面" disabled>→</button></div></div><div id="preview-stage" class="preview-modal__stage"><div id="preview-viewport" class="preview-modal__viewport"><iframe id="preview-iframe" class="preview-modal__iframe" hidden title="模板预览"></iframe></div></div></div>
       </div>
     </div>
   </div>
@@ -2336,6 +2369,7 @@
     let activePreviewPageIndex = 0;
     const previewPageSelectors = {
       dialogue: '[data-layout="dialogue"]',
+      'thinking-choice': '[data-layout="thinking-choice"]',
       chapter: '[data-layout="chapter"]',
       transition: '[data-transition-series],.transition-slide',
       comparison: '[data-layout="comparison"],.layout-comparison,.slide-comparison,.comparison-slide',
@@ -3245,7 +3279,7 @@
   </script>
   <link rel="stylesheet" href="assets/tutorials.css">
   <script src="assets/tutorials.js"></script>
-  <script src="assets/hyperframes.js"></script>
+  <script src="assets/hyperframes.js?v=example-2"></script>
   <script src="assets/navigation.js?v=embed-2"></script>
 </body>
 </html>

@@ -9,15 +9,20 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 site = root.parent
-source = (site / "index.html").read_text(encoding="utf-8")
-form = source[source.index('<form id="render-form"'):source.index("</section>", source.index('<form id="render-form"'))]
-page = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>HyperFrames 本地视频渲染</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:auto;padding:20px}
-fieldset,label{display:grid;gap:8px}fieldset{gap:14px;padding:20px;border:1px solid #aaa;border-radius:12px}
-.render-option{display:flex}input,button{font:inherit}button{padding:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
-[hidden]{display:none!important}</style><main><h1>HyperFrames 本地视频渲染</h1>
-<p>选择素材后开始渲染。请在关闭启动窗口前下载 MP4。</p><div id="render-local" hidden></div>""" + form + '</main><script src="/hyperframes.js"></script></html>'
+# Only ship the public site. Local projects, generated presentations and the
+# downloads directory must never become part of the local HTTP document root.
+site_patterns = (
+    "index.html", "component-lab.html", "README.md", "NOTICE.md", "LICENSE", "SKILL.md",
+    "scripts/README.md", "docs/*.md", "templates/*.html", "frontend-slides/*.md",
+    "frontend-slides/*.css", "themes/index.json", "themes/*.md", "themes/*/template.html",
+    "themes/*/template.json", "themes/*/design.md", "themes/*/preview.md", "themes/*/*.png",
+    "assets/*.css", "assets/*.js", "assets/avatar.png", "assets/juan-westie-mascot.png",
+    "assets/series-character-cutout.png", "assets/juanjuanjie/*.svg", "assets/juanjuanjie/*.png",
+    "assets/logos/*.svg", "assets/logos/*.png", "assets/logos/*.webp",
+    "assets/previews/*.png", "assets/readme-previews/*.png",
+    "assets/examples/hyperframes/presentation.html", "assets/examples/hyperframes/narration.wav",
+    "assets/examples/hyperframes/subtitles.srt", "assets/examples/hyperframes/preview.mp4",
+)
 target = site / "downloads" / "HTML-Studio-Setup.exe"
 target.parent.mkdir(exist_ok=True)
 with tempfile.TemporaryDirectory() as tmp:
@@ -50,8 +55,12 @@ with tempfile.TemporaryDirectory() as tmp:
         archive.writestr("runtime/python312._pth", "Lib\nDLLs\n../pkgs\n..\n")
         for name in ("server.py", "page_ranges.py", "render_video_task.py"):
             archive.write(root / name, name)
-        archive.write(site / "assets/hyperframes.js", "hyperframes.js")
-        archive.writestr("render.html", page)
+        for pattern in site_patterns:
+            files = sorted(site.glob(pattern))
+            if not files and "*" not in pattern:
+                raise FileNotFoundError(site / pattern)
+            for path in files:
+                archive.write(path, "site/" + path.relative_to(site).as_posix())
     compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     version = work / "version.txt"
     version.write_text(hashlib.sha256(zip_path.read_bytes()).hexdigest()[:24], encoding="ascii")
@@ -63,5 +72,13 @@ with tempfile.TemporaryDirectory() as tmp:
     installer = work / target.name
     subprocess.run(command + [f"/resource:{zip_path},renderer.zip", f"/resource:{starter},start.exe",
                               f"/out:{installer}", str(root / "Launcher.cs")], check=True)
-    shutil.copyfile(installer, target)
+    # Stage beside the destination so a failed build or interrupted copy keeps
+    # the previous installer intact, including when TEMP is on another drive.
+    with tempfile.NamedTemporaryFile(dir=target.parent, suffix=".tmp", delete=False) as pending:
+        staged = Path(pending.name)
+    try:
+        shutil.copyfile(installer, staged)
+        os.replace(staged, target)
+    finally:
+        staged.unlink(missing_ok=True)
     print(f"Windows offline installer: {target.stat().st_size / 1024**2:.1f} MiB")

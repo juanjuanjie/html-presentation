@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.13"
 # dependencies = ["flask==3.1.2", "playwright==1.55.0", "imageio-ffmpeg==0.6.0"]
 # ///
-"""Serve a local rendering session. Closing the console ends the session."""
+"""Serve the HTML creation studio and its local rendering API."""
 import os
 import subprocess
 import sys
@@ -11,10 +11,11 @@ import uuid
 import webbrowser
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, request, send_file
+from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 from werkzeug.serving import make_server
 
 ROOT = Path(__file__).resolve().parent
+SITE = ROOT / "site"
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 1024**3
 jobs = {}
@@ -29,13 +30,9 @@ def local_requests_only():
 
 
 @app.get("/")
-def home():
-    return send_file(ROOT / "render.html")
-
-
-@app.get("/hyperframes.js")
-def client():
-    return send_file(ROOT / "hyperframes.js")
+@app.get("/<path:filename>")
+def studio_file(filename="index.html"):
+    return send_from_directory(SITE, filename)
 
 
 @app.get("/api/video-render/history")
@@ -99,7 +96,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="html-studio-") as session_dir:
         server = make_server("127.0.0.1", 0, app)
         address = f"127.0.0.1:{server.server_port}"
-        url = "http://" + address + "/#hyperframes"
+        url = "http://" + address + "/"
         print(url, flush=True)
         if "--no-browser" not in sys.argv:
             webbrowser.open(url)

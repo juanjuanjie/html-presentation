@@ -52,7 +52,7 @@ def check_preview(browser, base):
     retry.click()
     expect(feedback).to_be_hidden()
 
-    for kind in ("chapter", "transition", "comparison", "dialogue", "image", "steps"):
+    for kind in ("chapter", "transition", "comparison", "dialogue", "thinking-choice", "image", "steps"):
         button = page.locator(f'[data-preview-page="{kind}"]')
         button.click()
         expect(button).to_have_attribute("aria-pressed", "true")
