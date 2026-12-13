@@ -32,6 +32,9 @@ def local_requests_only():
 @app.get("/")
 @app.get("/<path:filename>")
 def studio_file(filename="index.html"):
+    if filename == "index.html":
+        page = (SITE / filename).read_text(encoding="utf-8")
+        return page.replace('<html lang="zh-CN">', '<html lang="zh-CN" data-local-studio>', 1)
     return send_from_directory(SITE, filename)
 
 

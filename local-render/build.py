@@ -13,7 +13,7 @@ site = root.parent
 # downloads directory must never become part of the local HTTP document root.
 site_patterns = (
     "index.html", "component-lab.html", "README.md", "NOTICE.md", "LICENSE", "SKILL.md",
-    "scripts/README.md", "docs/*.md", "templates/*.html", "frontend-slides/*.md",
+    "scripts/README.md", "docs/*.md", "docs/COPYING.GPLv3.txt", "templates/*.html", "frontend-slides/*.md",
     "frontend-slides/*.css", "themes/index.json", "themes/*.md", "themes/*/template.html",
     "themes/*/template.json", "themes/*/design.md", "themes/*/preview.md", "themes/*/*.png",
     "assets/*.css", "assets/*.js", "assets/avatar.png", "assets/juan-westie-mascot.png",

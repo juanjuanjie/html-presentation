@@ -29,7 +29,7 @@ class Launcher {
         using (var payload = App.GetManifestResourceStream("renderer.zip")) {
             if (payload == null) return content; // Start menu launcher
             if (!Directory.Exists(content)) {
-                Console.WriteLine("正在安装 HTML 创作工作台和本地渲染环境…");
+                Console.WriteLine("正在安装 HTML创作工作台和本地渲染环境…");
                 Directory.CreateDirectory(root);
                 string staging = Path.Combine(root, Path.GetRandomFileName());
                 Directory.CreateDirectory(staging);
@@ -41,7 +41,9 @@ class Launcher {
                 } finally { if (Directory.Exists(staging)) Directory.Delete(staging, true); }
             }
             Directory.CreateDirectory(menu);
-            WriteStarter(Path.Combine(menu, "HTML 创作工作台.exe"));
+            WriteStarter(Path.Combine(menu, "HTML创作工作台.exe"));
+            string previous = Path.Combine(menu, "HTML 创作工作台.exe");
+            if (File.Exists(previous)) WriteStarter(previous);
             // Existing Start menu pins should launch the upgraded studio too.
             string legacy = Path.Combine(menu, "HTML Studio 本地渲染.exe");
             if (File.Exists(legacy)) WriteStarter(legacy);
@@ -49,13 +51,17 @@ class Launcher {
         return content;
     }
 
-    static int Main() {
+    static int Main(string[] args) {
         try {
             Console.OutputEncoding = Encoding.UTF8;
             string content = Install(
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HTMLPresentationStudio"),
                 Environment.GetFolderPath(Environment.SpecialFolder.Programs));
-            Console.WriteLine("正在打开 HTML 创作工作台。使用期间请保留本窗口。");
+            if (Array.IndexOf(args, "--install-only") >= 0) {
+                Console.WriteLine(content);
+                return 0;
+            }
+            Console.WriteLine("正在打开 HTML创作工作台。使用期间请保留本窗口。");
             var start = new ProcessStartInfo(Path.Combine(content, "runtime", "python.exe"), "-E -s server.py") {
                 WorkingDirectory = content, UseShellExecute = false
             };

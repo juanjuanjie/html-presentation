@@ -1,14 +1,31 @@
 # HTML Presentation Studio · 卷卷姐的 HTML 创作工作台
 
-<p align="center"><strong>从稿件制作 HTML 演示，用 HyperFrames 渲染成片</strong></p>
+<p align="center"><strong>从逐字稿到 HTML 演示，在自己的电脑上合成 MP4</strong></p>
 
 <p align="center">
-  <a href="https://juanjuanjie.github.io/html-presentation/">在线使用</a> ·
+  <a href="https://github.com/juanjuanjie/html-presentation/releases/latest/download/HTML-Studio-Setup.exe"><strong>下载 Windows 安装包</strong></a> ·
+  <a href="https://juanjuanjie.github.io/html-presentation/">在线体验</a> ·
   <a href="https://www.bilibili.com/video/BV1HToiBCEwg">项目教程</a> ·
   <a href="https://www.bilibili.com/video/BV1g5j46iE5C">为什么用 HTML 替代 PPT</a>
 </p>
 
-点击「从稿件开始」准备 AI 提示词。「HyperFrames 本地视频渲染」里可以预览 42 秒的示例成片，下载对应的 HTML、SRT 和配音，也可以在本地工作台用这三份素材生成 MP4。
+## 第一次使用
+
+1. Windows 10 / 11 64 位电脑请先安装 Edge 或 Chrome。点击上方「下载 Windows 安装包」，双击 `HTML-Studio-Setup.exe`。无需下载源码、安装 Python 或输入命令。
+2. 浏览器会自动打开工作台。先点 **第 7 步「视频生成」**，用自带示例试渲染，完成后下载 MP4。使用时请保留启动窗口。
+3. 做自己的视频时，先在第 1 步输入稿件，再去第 5 步选择模板，复制提示词交给常用的 AI。把生成的单文件 HTML、配音和 SRT 字幕分别导入第 5、3、6 步，再到第 7 步检查素材并渲染。
+4. 退出前点「保存项目」并选择存放位置。每次保存都会生成一个新文件夹，保留稿件、素材和已有成片。下次从 Windows 开始菜单打开「HTML 创作工作台」，点「打开项目」，选择含 `studio.json` 的文件夹。
+
+| 功能 | 在线体验 | Windows 桌面版 |
+| --- | --- | --- |
+| 九步流程、示例成片、模板库、视频教程 | ✓ | ✓ |
+| 编辑稿件、生成 HTML 提示词、预览 HTML | ✓ | ✓ |
+| 导入配音和字幕、合成或导入 MP4、准备封面 | 示例预览 | ✓ |
+| 保存和打开项目、准备投稿文案 | — | ✓ |
+
+网页版刷新后会清空本次输入。桌面版使用本机浏览器和本地服务，模板微调、未导出的提示词及渲染参数请另行保留。配音和字幕需自行准备。第 9 步提供文案复制和投稿链接，请在各平台自行上传、核对与发布。
+
+## 如何选择 HTML 模式
 
 - **演讲 HTML**：从逐字稿提炼观点，按内容组织页面，适合课程、分享和手动演示。
 - **导演 HTML**：严格按照导演稿一镜一页生成，保留逐镜口播、画面与动效要求。
@@ -19,11 +36,10 @@
 
 项目根目录的 [`index.html`](./index.html) 是 GitHub Pages 入口。
 
-- **工作台**：准备稿件，或进入 HyperFrames 本地视频渲染。
+- **工作台**：逐字稿可以同时用于声音、画面和封面制作。口播稿与导演稿可跳过。只有「HTML 演示」步骤显示 SKILL 与提示词生成器。
 - **模板**：浏览 3 套模板与配色，展开编辑面板实时微调颜色和字体。
 - **UI 素材库**：查看适合导演稿的可复用组件。
 - **视频教程**：观看 HTML 创作系列教程。
-- **README**：直接在站内阅读本说明。
 
 本站不接入模型密钥，也不会自动调用 AI。生成提示词后，请复制到你使用的 AI Agent，并逐页检查内容、溢出与可读性。
 
@@ -81,9 +97,7 @@
 
 **使用 Windows 安装包**
 
-1. 在 Windows 10/11（64 位，已装 Edge 或 Chrome）解压项目 ZIP，双击 `downloads/HTML-Studio-Setup.exe`。也可以从[网站的本地渲染入口](https://juanjuanjie.github.io/html-presentation/#hyperframes)单独下载安装包。
-2. 浏览器会打开本机的「HTML 创作工作台」，默认选中「HTML 演示」。可从稿件开始创作，进入模板库、UI 素材库，或打开视频教程。观看在线视频需要联网。
-3. 点击首页的「HyperFrames 本地视频渲染」。演示 HTML、SRT 和配音三个文件栏默认填好示例，点击各栏即可替换，移除配音可生成静音视频。点击「开始渲染」时，如果仍有示例文件，可以返回上传自己的素材，或确认使用当前文件生成 MP4。使用期间保留启动窗口，下载成片后即可关闭。下次可从 Windows 开始菜单打开「HTML 创作工作台」。
+按上方「第一次使用」启动。没有导入素材时，第 7 步会预填示例文件。使用自己的素材时，请检查三个文件栏，移除配音可生成静音视频。观看在线视频需要联网。
 
 离线包随静态站点发布。维护者更新工作台页面、模板、素材或渲染器后，在装有 uv 的 Windows x64 环境运行 `python local-render/build.py` 重新打包。构建时由 uv 准备 Python 和依赖。
 
@@ -180,11 +194,23 @@ html-presentation/
 
 仓库已配置 GitHub Actions（`.github/workflows/pages.yml`）。在仓库 **Settings → Pages** 中选择 **GitHub Actions** 作为部署来源，推送到 `main` 后会自动更新 GitHub Pages。
 
-## 作者与致谢
+## 作者与开源项目鸣谢
 
 由 [卷卷姐 juan](https://space.bilibili.com/229150291) 制作并维护。
 
-项目基于 [Zara Zhang](https://github.com/zarazhangrui) 的 [frontend-slides](https://github.com/zarazhangrui/frontend-slides) 与 [beautiful-html-templates](https://github.com/zarazhangrui/beautiful-html-templates) 改编。详细声明见 [`NOTICE.md`](./NOTICE.md)。
+感谢以下项目的作者和贡献者。
+
+| GitHub 项目 | 在工作台中的用途 |
+| --- | --- |
+| Zara Zhang 的 [frontend-slides](https://github.com/zarazhangrui/frontend-slides) 和 [beautiful-html-templates](https://github.com/zarazhangrui/beautiful-html-templates) | 演示结构、动画模式与模板改编基础 |
+| [CPython](https://github.com/python/cpython)、[Flask](https://github.com/pallets/flask)、[Werkzeug](https://github.com/pallets/werkzeug) | 桌面版运行环境和本地服务 |
+| [Playwright for Python](https://github.com/microsoft/playwright-python) | 控制浏览器渲染 HTML 画面 |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | 示例与课程介绍的 HTML 视频工具。本安装包的渲染脚本使用 Playwright 和 FFmpeg，无需安装 HyperFrames CLI |
+| [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg)、[FFmpeg](https://github.com/FFmpeg/FFmpeg) | 音频处理和 MP4 编码 |
+| [Marked](https://github.com/markedjs/marked)、[highlight.js](https://github.com/highlightjs/highlight.js) | Markdown 文档展示和代码高亮 |
+| [uv](https://github.com/astral-sh/uv) | 准备安装包构建环境 |
+
+改编说明、第三方许可证及 FFmpeg 构建信息见 [NOTICE.md](./NOTICE.md)。
 
 ## License
 

@@ -2,7 +2,7 @@
 (() => {
   const pages = {
     hyperframes: ['HyperFrames 本地视频渲染', 'HTML 提供画面，SRT 对齐时间，MP4 在你的电脑上生成。'],
-    studio: ['HTML 创作工作台', '从稿件制作演示与视频分镜，在本机将 HTML 演示渲染成视频。'],
+    studio: ['HTML创作工作台', '从稿件制作演示与视频分镜，在本机将 HTML 演示渲染成视频。'],
     tutorials: ['HTML 系列教程', '从 HTML 演示到视频制作，跟着教程一步步动手。'],
     generator: ['稿件 → HTML', '上课演讲，用逐字稿提炼重点；视频分镜，用导演稿逐镜还原。选择制作模式和模板，复制完整提示词，交给你常用的 AI 生成。'],
     templates: ['模板广场', '先挑选适合内容的视觉风格，预览配色与布局，再回到稿件生成选择模板。'],
@@ -104,7 +104,8 @@
       setLibraryState('idle');
       libraryFrame.removeAttribute('src');
     }
-    if (next === 'hyperframes') {
+    window.fanStudio?.show(next);
+    if (next === 'hyperframes' && !window.fanStudio) {
       showRenderPanel();
     } else if (current !== next) {
       window.scrollTo(0, 0);
@@ -113,7 +114,7 @@
     if (next === 'ui-elements') updateLibraryViewport();
   }
   window.addEventListener('hashchange', navigate);
-  document.querySelector('.flow-action[href="#hyperframes"]').addEventListener('click', event => {
+  document.querySelector('.flow-action[href="#hyperframes"]')?.addEventListener('click', event => {
     if (location.hash === '#hyperframes' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       showRenderPanel();

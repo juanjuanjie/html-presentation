@@ -28,8 +28,10 @@ desktop.ini
 
 # Node
 node_modules/
+/downloads/HTML-Studio-Setup.exe
 docs/*
 !docs/generation-modes.md
+!docs/COPYING.GPLv3.txt
 
 # Local generated drafts (never publish)
 /marketgrep-professional-purple-dark.html

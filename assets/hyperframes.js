@@ -23,6 +23,7 @@
       const response = await fetch('assets/examples/hyperframes/' + name, {signal:AbortSignal.timeout(15000)});
       if (!response.ok) throw new Error(name);
       const blob = await response.blob();
+      if (input.files.length || window.fanStudio?.hasMedia()) return;
       const transfer = new DataTransfer();
       transfer.items.add(new File([blob], name, {type:blob.type}));
       input.files = transfer.files;
@@ -62,7 +63,7 @@
     form.hidden = !connected;
     localHelp.hidden = connected;
     if (connected) {
-      await prefillExamples();
+      if (!window.fanStudio?.hasMedia()) await prefillExamples();
       fields.disabled = false;
     }
     checking = false;
@@ -94,6 +95,7 @@
       if (result.done) {
         download.href = result.download_url;
         download.hidden = false;
+        window.fanStudio?.rendered(result.download_url);
         return;
       }
       if (/Traceback \(most recent call last\)|^\w*Error:/m.test(log.textContent)) {

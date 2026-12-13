@@ -4,20 +4,21 @@
   <link rel="stylesheet" href="assets/generator.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HTML 创作工作台 · HTML Presentation Studio</title>
+  <title>HTML创作工作台 · HTML Presentation Studio</title>
   <meta name="description" content="从逐字稿或导演稿准备 AI 提示词，挑选演示模板，在本机将 HTML 演示渲染成视频。">
   <link rel="icon" type="image/png" href="assets/avatar.png">
   <link rel="apple-touch-icon" href="assets/avatar.png">
   <script>
-    if (new URLSearchParams(location.search).get('workbench') === 'light') {
+    const viewParams = new URLSearchParams(location.search);
+    if (viewParams.get('workbench') === 'light') {
       document.documentElement.dataset.workbench = 'light';
-      if (new URLSearchParams(location.search).get('view') === 'project-editor') document.documentElement.dataset.projectEditor = '';
+      const projectEditor = viewParams.get('view') === 'project-editor';
+      if (projectEditor) document.documentElement.dataset.projectEditor = '';
+      document.documentElement.dataset.uiStyle = projectEditor ? 'professional' : 'doodle';
+      document.documentElement.dataset.appearance = 'light';
+    } else if (!viewParams.has('workbench')) {
+      document.documentElement.dataset.fanStudio = '';
       document.documentElement.dataset.uiStyle = 'doodle';
-      try {
-        if (window.parent !== window && window.parent.document.documentElement.dataset.workbenchStyle === 'professional') {
-          document.documentElement.dataset.uiStyle = 'current';
-        }
-      } catch (_) {}
       document.documentElement.dataset.appearance = 'light';
     } else try {
       const defaultThemeVersion = 'doodle-cream-default-v1';
@@ -1456,8 +1457,11 @@
   </style>
   <style>
     [data-project-editor] :is(.site-header,.hero,#production-flow,body > footer){display:none}
-    [data-project-editor] main.wrap{padding-top:16px}
+    [data-project-editor] body{min-height:0}
+    [data-project-editor] main.wrap{max-width:none;padding:4px}
+    [data-project-editor] #generator{margin:0;border:0;box-shadow:none}
   </style>
+  <link rel="stylesheet" href="assets/studio.css">
 </head>
 <body>
   <header class="site-header">
@@ -1485,7 +1489,7 @@
   <main id="top" class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div>
-        <h1 id="hero-title">HTML 创作工作台</h1>
+        <h1 id="hero-title">HTML创作工作台</h1>
         <p>从稿件制作演示与视频分镜，在本机将 HTML 演示渲染成视频。</p>
       </div>
     </section>
@@ -1522,9 +1526,9 @@
         <p>下载示例素材　<a href="assets/examples/hyperframes/presentation.html" download>演示 HTML</a><a href="assets/examples/hyperframes/narration.wav" download>配音 WAV</a><a href="assets/examples/hyperframes/subtitles.srt" download>字幕 SRT</a></p>
       </details>
       <div id="render-local">
-        <h2>安装 HTML 创作工作台</h2>
+        <h2>安装 HTML创作工作台</h2>
         <p>适用于 Windows 10/11（64 位），使用 Edge 或 Chrome。</p>
-        <a class="btn primary" href="downloads/HTML-Studio-Setup.exe?v=studio-4" download>下载 Windows 离线安装包</a>
+        <a class="btn primary" href="https://github.com/juanjuanjie/html-presentation/releases/latest/download/HTML-Studio-Setup.exe" download>下载 Windows 离线安装包</a>
         <ol>
           <li>双击 HTML-Studio-Setup.exe，浏览器会打开完整的「HTML 创作工作台」。Python、渲染组件和 FFmpeg 已随包提供。</li>
           <li>打开「HyperFrames 本地视频渲染」。三个文件栏已填入示例素材，可以逐项替换；也可以点「开始渲染」，确认使用示例后生成 MP4。</li>
@@ -1980,7 +1984,7 @@
     render();
   </script>
   <script src="assets/logo-library.js"></script>
-  <script src="assets/generator.js?v=project-manuscript"></script>
+  <script src="assets/generator.js?v=project-manuscript-path"></script>
 
   <!-- marked.js for markdown parsing; highlight.js for code highlighting -->
   <!-- We load them with a small fallback loader so that a single CDN failure doesn't break the reader. -->
@@ -3154,7 +3158,7 @@
 
     (() => {
       const root = document.documentElement;
-      if (root.dataset.workbench === 'light') return;
+      if (root.dataset.workbench === 'light' || root.hasAttribute('data-fan-studio')) return;
       const button = document.getElementById('theme-cycle');
       const label = document.getElementById('theme-cycle-label');
       const themes = [
@@ -3279,8 +3283,9 @@
   </script>
   <link rel="stylesheet" href="assets/tutorials.css">
   <script src="assets/tutorials.js"></script>
-  <script src="assets/hyperframes.js?v=example-2"></script>
-  <script src="assets/navigation.js?v=embed-2"></script>
+  <script src="assets/studio.js"></script>
+  <script src="assets/hyperframes.js?v=studio-5"></script>
+  <script src="assets/navigation.js?v=studio-5"></script>
 </body>
 </html>
 

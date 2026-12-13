@@ -181,3 +181,104 @@
 :root[data-ui-style="doodle"] .generation-actions .btn:hover{background:var(--accent-soft)}
 :root[data-ui-style="doodle"] .nav-link[aria-current="page"]{background:var(--accent);color:var(--fg);box-shadow:none}
 @media(max-width:700px){:root[data-ui-style="doodle"] .generation-panel{padding:20px;border-radius:20px}}
+
+/* The project supplies the production type and manuscript. */
+[data-project-editor] .generation-question {
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+[data-project-editor] .generation-question::before { content: none; }
+[data-project-editor] .presentation-planner { margin: 0; }
+[data-project-editor] .generation-output {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--inner-line, var(--line));
+}
+[data-project-editor] #generation-target { min-width: 0; margin: 0; padding: 9px 11px; }
+[data-project-editor] #generation-check,
+[data-project-editor] .prompt-preview {
+  grid-column: 1 / -1;
+  order: 1;
+  min-width: 0;
+  margin: 0;
+}
+[data-project-editor] .prompt-preview:has(#generation-copy:disabled) { display: none; }
+[data-project-editor] #generation-build:disabled { cursor: not-allowed; }
+@media (max-width: 550px) {
+  [data-project-editor] .generation-output { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+
+/* Video project controls use the workbench palette, independent of the slide preview. */
+:root[data-ui-style="professional"] {
+  --bg: #fff;
+  --fg: #242939;
+  --muted: #596375;
+  --line: #d9dde6;
+  --soft: #f4f5f9;
+  --accent-contrast: var(--fg);
+  --font: system-ui, "Microsoft YaHei", sans-serif;
+}
+[data-ui-style="professional"] #generator {
+  padding: 16px clamp(12px, 2vw, 22px);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  accent-color: var(--accent);
+}
+[data-ui-style="professional"] .generation-question {
+  min-height: 22px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+[data-ui-style="professional"] .generation-question__highlight { background: none; }
+[data-ui-style="professional"] .generation-question::after { color: var(--muted); }
+[data-ui-style="professional"] #generation-check { font-size: 13px; }
+[data-ui-style="professional"] #generator :is(.planner-fields,.generation-output) > label {
+  font: 500 13px/1.5 var(--font);
+  color: var(--fg);
+  min-width: 0;
+}
+[data-ui-style="professional"] #generator :is(.planner-fields,.generation-output) :is(input,select,textarea,.generation-template-button) {
+  border-radius: 6px;
+  color: var(--fg);
+  font-family: var(--font);
+}
+[data-ui-style="professional"] .generation-template-option[aria-selected="true"] strong,
+[data-ui-style="professional"] .generation-template-button strong { color: var(--fg); }
+[data-ui-style="professional"] .generation-template-menu { box-shadow: var(--shadow); }
+[data-ui-style="professional"] #preview-modal-title { font-size: 14px; }
+[data-ui-style="professional"] .palette-dropdown__trigger {
+  grid-template-columns: min(36%, 64px) minmax(0, 1fr) 14px;
+  gap: 6px;
+}
+[data-ui-style="professional"] .palette-dropdown__trigger-swatch { width: 100%; height: 28px; }
+[data-ui-style="professional"] .palette-dropdown__menu .theme-option { gap: 6px; }
+[data-ui-style="professional"] .palette-dropdown__menu .theme-option__swatch {
+  width: min(36%, 64px);
+  flex-basis: min(36%, 64px);
+  height: 28px;
+}
+[data-ui-style="professional"] .custom-field {
+  grid-template-columns: 28px minmax(0, 1fr) 66px;
+  gap: 5px;
+}
+[data-ui-style="professional"] .custom-field input[type="text"] { padding: 0 3px; }
+[data-ui-style="professional"] #generation-build {
+  background: var(--accent-soft);
+  color: var(--fg);
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+}
+[data-ui-style="professional"] #generation-build:hover { background: #e2dafa; }
+[data-ui-style="professional"] .prompt-preview { border: 0; border-radius: 8px; }
+[data-ui-style="professional"] #generation-result > summary { font-weight: 600; color: var(--fg); }
+[data-ui-style="professional"] #generator #generation-prompt {
+  font: 13px/1.7 ui-monospace, Consolas, monospace;
+}

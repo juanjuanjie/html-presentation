@@ -1,7 +1,10 @@
 /* Static-page workflow: user manuscripts stay in memory until copied/downloaded. */
 (() => {
   const el = id => document.getElementById('generation-' + id);
-  const mode = () => document.querySelector('[name="generation-mode"]:checked').value;
+  const projectEditor = document.documentElement.hasAttribute('data-project-editor');
+  const planner = document.getElementById('presentation-planner');
+  let projectManuscript = { text: '', type: 'presentation', path: '' };
+  const mode = () => projectEditor ? projectManuscript.type : document.querySelector('[name="generation-mode"]:checked').value;
   const options = [];
   templates.forEach(item => {
     const variants = item.themes || [];
@@ -12,6 +15,18 @@
     }
   });
   options.forEach((item,i) => el('template').add(new Option(item.name,String(i))));
+  if (projectEditor) {
+    const generator = document.getElementById('generator');
+    const output = generator.querySelector('.generation-output');
+    generator.replaceChildren(planner.closest('.step-disclosure'), output);
+    generator.setAttribute('aria-labelledby', 'presentation-planner-title');
+    output.removeAttribute('aria-labelledby');
+    output.setAttribute('aria-label', '生成提示词');
+    output.querySelector('label[for="generation-target"]').textContent = '提示词版本';
+    const darkDoodle = options.findIndex(item => item.slug === 'doodle-cream' && item.themeKey === 'dark-yellow');
+    if (darkDoodle >= 0) el('template').selectedIndex = darkDoodle;
+    el('target').value = 'local';
+  }
   const templateButton=document.getElementById('generation-template-button');
   const templateMenu=document.getElementById('generation-template-menu');
   const presets=options.slice();
@@ -87,15 +102,21 @@
   let revision = 0;
   let importedText = '';
   const usesLocalProject = () => el('target').value === 'local';
+  function updatePromptTarget() {
+    el('target-help').hidden = projectEditor || !usesLocalProject();
+    if (projectEditor) el('build').textContent = usesLocalProject() ? '生成 Codex 提示词' : '生成完整提示词';
+  }
+  updatePromptTarget();
   el('target').addEventListener('change', () => {
     invalidate();
     el('check').textContent = '';
-    el('target-help').hidden = !usesLocalProject();
+    updatePromptTarget();
   });
   function invalidate(){
     revision++;
     el('prompt').value='';
     el('copy').disabled=el('download').disabled=true;
+    if (projectEditor) el('check').textContent = '';
   }
   function shots(text){
     return [...text.matchAll(/^\s*(?:#{1,6}\s*)?(?:\*\*)?镜(?:头)?\s*(\d+)(?=\s|[｜|·:：、.])/gm)].map(m=>Number(m[1]));
@@ -103,29 +124,33 @@
   function update(){
     invalidate();
     const director=mode()==='director';
-    document.getElementById('director-guide').hidden=!director;
-    const planner=document.getElementById('presentation-planner');
     planner.classList.toggle('is-director',director);
     planner.querySelectorAll('.presentation-only').forEach(item=>item.hidden=director);
+    if (projectEditor) {
+      el('build').disabled = !projectManuscript.text;
+      return;
+    }
+    document.getElementById('director-guide').hidden=!director;
     el('help').textContent=director?'请提供包含布局、画面、花字、动效、转场和口播的导演稿。严格按镜头顺序生成，不自动合并或增补镜头。':'请提供完整逐字稿。AI 会先梳理内容目标、故事结构和逐页任务，再使用你选择的模板生成 HTML。';
     document.getElementById('generation-manuscript-kind').textContent=director?'导演稿':'逐字稿';
     el('source-label').textContent=director?'导演稿全文':'逐字稿全文';
     const ids=shots(el('source').value);
     el('check').textContent=director?(ids.length?'识别到 '+ids.length+' 个镜头；生成前会检查重复与跳号。':'支持“镜 01”“镜头 01”等镜头标题。请导入导演稿。'):'';
   }
-  document.querySelectorAll('[name="generation-mode"]').forEach(input=>input.addEventListener('change',update));
-  el('source').addEventListener('input',update);
-  el('name').addEventListener('input',invalidate);
   ['occasion','page-count','goal'].forEach(id=>el(id).addEventListener('input',invalidate));
   el('template').addEventListener('input',()=>{editedTemplate=null;invalidate();syncTemplatePicker();});
-  if (document.documentElement.hasAttribute('data-project-editor')) {
-    window.useProjectManuscript = (text, type) => {
-      document.querySelector('[name="generation-mode"][value="'+(type==='director'?'director':'presentation')+'"]').checked=true;
-      el('source').value=text;
+  if (projectEditor) {
+    window.useProjectManuscript = (text, type, path = '') => {
+      projectManuscript = { text: text.trim(), type, path };
       update();
     };
+  } else {
+    document.querySelectorAll('[name="generation-mode"]').forEach(input=>input.addEventListener('change',update));
+    el('source').addEventListener('input',update);
+    el('name').addEventListener('input',invalidate);
+    el('file').addEventListener('change',importManuscript);
   }
-  el('file').addEventListener('change',async()=>{
+  async function importManuscript(){
     const file=el('file').files[0];
     if(!file)return;
     try{
@@ -136,7 +161,7 @@
       el('name').value=(heading?heading[1]:file.name.replace(/\.(md|txt)$/i,'')).replace(/^【(?:逐字稿|导演稿)】\s*/,'').trim();
       update();
     }catch(error){el('check').textContent='读取失败：'+error.message;}
-  });
+  }
   const common=`你是一位前端与内容设计工程师。完整读取下方稿件，输出可独立打开的新 HTML 文件，CSS/JS 内联，不覆盖输入。
 沿用所选模板的字体、CSS 变量、布局类与视觉系统。少量新增布局也必须使用相同变量。配色覆盖值优先于默认主题。
 保持方向键、空格、Home/End、触摸、前后按钮、页码、进度条、暗亮切换。总页数从实际 DOM 计算。
@@ -221,35 +246,44 @@
     return (firstContentLine||'未命名稿件').slice(0,80);
   }
   el('build').addEventListener('click',async()=>{
-    const text=el('source').value.trim();
+    const text=projectEditor ? projectManuscript.text : el('source').value.trim();
+    const manualTitle=projectEditor ? '' : el('name').value.trim();
     if (usesLocalProject()) {
       invalidate();
       const director = mode() === 'director';
       const kind = director ? '导演稿' : '逐字稿';
+      if (projectEditor && !projectManuscript.path) {
+        el('check').textContent = '未找到已确认的' + kind + '文件路径，请刷新项目后重试。';
+        return;
+      }
       const selected = selectedTemplate();
-      const file = el('file').files[0];
+      const file = el('file')?.files[0];
       const useFile = file && importedText === text && text;
-      const manuscript = useFile ? '@' + file.name : text ? '下面这份稿件' : '@我的' + kind;
-      const title = el('name').value.trim();
+      const includeText = text && !projectEditor && !useFile;
+      const manuscript = useFile ? '@' + file.name : includeText ? '下面这份稿件' : '@我的' + kind;
+      const outputType = director ? '导演 HTML' : '演讲 HTML';
       const goal = el('goal').value.trim();
       const instructions = [
-        '请在本地 html-presentation 项目里，把' + manuscript + '做成一份' + (director ? '导演 HTML。' : '演讲 HTML。'),
+        projectEditor
+          ? '请完整读取以下' + kind + '文件，在本地 html-presentation 项目里制作' + outputType + '。\n「' + projectManuscript.path + '」'
+          : '请在本地 html-presentation 项目里，把' + manuscript + '做成一份' + outputType + '。',
         director ? '请按镜头编号一镜一页，保留每一镜的完整口播，让画面、动效和转场跟着导演稿走。遇到缺号或重号，先指出对应镜头。'
           : '这份演示用于' + el('occasion').value + '。请先理清讲述顺序，再安排每页要讲的重点。页数' + (el('page-count').value === '由内容决定' ? '由内容决定。' : '控制在 ' + el('page-count').value + '。'),
         !director && goal ? '希望观众看完后能' + goal + '。' : '',
         '请沿用「' + selected.name + '」的版式，模板文件在 ' + selected.path + '。',
         styleOverrides(selected),
-        '把成品另存到 output/，' + (title ? '标题用「' + title + '」。' : '标题从稿件中提炼。') + '保留原稿和模板。',
-        text && !useFile ? '【稿件】\n' + text : ''
+        '把成品另存到 output/，' + (manualTitle ? '标题用「' + manualTitle + '」。' : '标题从稿件中提炼。') + '保留原稿和模板。',
+        includeText ? '【稿件】\n' + text : ''
       ];
       el('prompt').value = instructions.filter(Boolean).join('\n\n');
       el('copy').disabled = el('download').disabled = false;
       el('result').open = true;
-      el('check').textContent = useFile || !text ? '本地提示词已准备好。在 Codex 中用 @ 选中对应稿件即可。' : '本地提示词已准备好，已包含当前稿件。';
+      if (!projectEditor) {
+        el('check').textContent = includeText ? '本地提示词已准备好，已包含当前稿件。' : '本地提示词已准备好。在 Codex 中用 @ 选中对应稿件即可。';
+      }
       return;
     }
     if(!text){el('check').textContent='请导入或粘贴完整稿件。';return;}
-    const manualTitle=el('name').value.trim();
     const title=manualTitle||inferredTitle(text);
     const selectedMode=mode(), ids=shots(text);
     if(selectedMode==='director'&&(!ids.length||new Set(ids).size!==ids.length||ids.some((n,i)=>n!==i+1))){
